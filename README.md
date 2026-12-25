@@ -1,5 +1,13 @@
 # Weather for the Lenovo ThinkSmart View (LineageOS 15.1, Android 8.1)
 
+## Install
+
+On the display, open this page in the browser and tap **[Download the app](https://github.com/dcrawford87/weather-display/raw/main/release/weather.apk)**. Open the downloaded file, allow installs from the browser if asked, and tap Install. After that, the app keeps itself up to date.
+
+On first start, allow the camera if you want the display to wake when it sees motion, then type your city.
+
+## What is in here
+
 - `ui/`: everything you see (HTML, CSS, JavaScript). `live` in `app.js` is the only code that talks to the weather service (Open-Meteo, no key).
 - `preview/`: sample data and sky buttons, added only to the browser preview.
 - `android/`: the shell around the page. `MainActivity` shows the page, turns the screen off when no one is there and switches page versions, `Updater` downloads updates, `WakeService` and `MotionDetector` wake the screen. Camera frames are compared in memory and never stored or sent.
