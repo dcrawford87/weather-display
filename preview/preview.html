@@ -1,0 +1,44 @@
+<style>
+body{overflow:auto;height:auto;background:#d9dee2;color:#14222e;padding:clamp(12px,2.5vw,32px)}
+html{height:auto}
+#frame{max-width:1180px;height:auto;aspect-ratio:16/10;margin:auto;border-radius:clamp(8px,1.4vw,18px);box-shadow:0 0 0 clamp(6px,1.2vw,16px) #16191c}
+#tools{max-width:1180px;margin:clamp(22px,3vw,40px) auto 0;font-size:16px;line-height:1.5}
+#tools div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#tools button{min-height:44px;padding:0 16px;border-radius:10px;background:#fff;color:#14222e;font-weight:600}
+#tools .on{background:#16191c;color:#fff}
+#tools button:focus-visible{outline-color:#16191c}
+</style>
+<section id="tools">
+<div id="scenes"></div>
+<p>Preview at the display’s 1280 × 800 shape, with made-up weather. Pick a sky above, tap a day, or tap the location. The app on the display uses live data.</p>
+</section>
+<script>
+{
+const S={ 'Sunny':[1,13.6,72],'Partly cloudy':[2,15.2,64],'Overcast':[3,11.3,55],'Rain':[63,10.4,51],'Thunderstorm':[95,16.3,74],'Snow':[73,9.6,28],'Fog':[45,8.2,46],'Sunset':[2,19.4,66],'Clear night':[0,22.7,54],'Rainy night':[61,21.2,49]};
+let cur='Partly cloudy';
+const base=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)*86400};
+const off=()=>-new Date().getTimezoneOffset()*60;
+const CITY=[['Boston','Massachusetts, United States',0],['Denver','Colorado, United States',-3],['Miami','Florida, United States',14],['Seattle','Washington, United States',-4],['Chicago','Illinois, United States',-5],['London','England, United Kingdom',-6]].map((c,i)=>({name:c[0],region:c[1],lat:i,lon:c[2]}));
+window.WX_PLACE=CITY[0];
+window.WX_NOW=()=>base()-off()+S[cur][1]*3600;
+window.WX_SAMPLE={
+ search:q=>Promise.resolve(CITY.filter(c=>(c.name+' '+c.region).toLowerCase().includes(q.toLowerCase()))),
+ forecast:(p,u)=>{
+  const [c0,,hi0]=S[cur],o=off(),t0=base()-o,F=v=>u==='us'?v:(v-32)/1.8,K=v=>u==='us'?v:v*1.609;
+  const cold=hi0<34, codes=[c0,cold?73:3,cold?3:63,cold?71:2,1,cold?2:80,0], hi=[0,-3,-6,-1,4,2,6].map(v=>v+hi0+p.lon), lo=hi.map((v,i)=>v-[15,12,9,14,17,13,16][i]);
+  const prob={0:0,1:0,2:5,3:15,45:5,61:60,63:85,71:55,73:80,80:50,95:90}, rise=6.9,set=19.6;
+  const H={time:[],temperature_2m:[],precipitation_probability:[],weather_code:[],is_day:[]};
+  for(let i=0;i<168;i++){const d=i/24|0,h=i%24,w=(1+Math.cos((h-15)/24*2*Math.PI))/2;
+   H.time.push(t0+i*3600);H.temperature_2m.push(F(lo[d]+(hi[d]-lo[d])*w));
+   const wob=Math.sin(i*1.7)*12,pp=Math.max(0,Math.min(100,Math.round((prob[codes[d]]+(prob[codes[d]]>20?wob:0))/5)*5));
+   H.precipitation_probability.push(pp);H.weather_code.push(codes[d]);H.is_day.push(h>=rise&&h<set?1:0)}
+  const n=Math.floor(S[cur][1]),T=H.temperature_2m[n],wind=c0===95?18:9;
+  return Promise.resolve({utc_offset_seconds:o,
+   current:{temperature_2m:T,apparent_temperature:T-(u==='us'?3:1.7),relative_humidity_2m:prob[c0]>40?88:57,is_day:H.is_day[n],weather_code:c0,wind_speed_10m:K(wind),wind_gusts_10m:K(wind*1.8),wind_direction_10m:230},
+   hourly:H,daily:{time:codes.map((_,i)=>t0+i*86400),weather_code:codes,temperature_2m_max:hi.map(F),temperature_2m_min:lo.map(F),sunrise:codes.map((_,i)=>t0+(i*24+rise)*3600),sunset:codes.map((_,i)=>t0+(i*24+set)*3600),precipitation_probability_max:codes.map(c=>prob[c]),uv_index_max:codes.map(c=>c<3?6:2)}})}};
+const el=document.getElementById('scenes');
+const draw=()=>{el.innerHTML=Object.keys(S).map(k=>`<button class="${k===cur?'on':''}">${k}</button>`).join('')};
+el.onclick=e=>{if(e.target.tagName!=='BUTTON')return;cur=e.target.textContent;draw();window.wxReload()};
+draw();
+}
+</script>

@@ -1,0 +1,6 @@
+build/
+signing/
+android/res/values/generated.xml
+display-ip.txt
+__pycache__/
+sdk/

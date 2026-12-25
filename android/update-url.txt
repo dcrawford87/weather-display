@@ -1,0 +1,1 @@
+https://raw.githubusercontent.com/dcrawford87/weather-display/main/release/latest.json

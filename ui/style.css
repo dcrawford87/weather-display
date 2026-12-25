@@ -1,0 +1,77 @@
+@font-face{font-family:Figtree;src:url(FONT) format("woff2");font-weight:300 900}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:#0b172b;overflow:hidden;font-family:Figtree,Roboto,sans-serif}
+#frame{position:relative;width:100%;height:100%;overflow:hidden}
+/* The layout is always drawn at 1280 x 800 and scaled to the screen, so Android's display-size setting never breaks it. */
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden;color:#fff;font-size:22px;line-height:1.25;user-select:none;-webkit-user-select:none;
+  --s1:#4e6b82;--s2:#a9bcc8;--h1:#7d9799;--h2:#4c6a6c;--g:#1d3a40;--cloud:#e3eaee}
+#stage[data-sky=clear]{--s1:#1c68b0;--s2:#69abd9;--h1:#69a58f;--h2:#3c7a68;--g:#14403d;--cloud:#fff}
+#stage[data-sky=rain]{--s1:#2f4354;--s2:#7a909d;--h1:#56717a;--h2:#365058;--g:#162d35;--cloud:#a5b4bd}
+#stage[data-sky=snow]{--s1:#4d6d8a;--s2:#87a3b8;--h1:#e3ebf1;--h2:#b9cad6;--g:#22405a;--cloud:#e6eef3}
+#stage[data-sky=storm]{--s1:#20263f;--s2:#5d6480;--h1:#414a68;--h2:#2a3350;--g:#151c33;--cloud:#7c84a0}
+#stage[data-sky=dusk]{--s1:#36427c;--s2:#d58468;--h1:#855d7a;--h2:#55416a;--g:#292346;--cloud:#f3c3b1}
+#stage[data-sky=night]{--s1:#070d24;--s2:#2b4576;--h1:#20365d;--h2:#152644;--g:#0b172b;--cloud:#5a6f96}
+#stage[data-sky=cloudnight]{--s1:#111a2b;--s2:#3a4b64;--h1:#2c3d54;--h2:#1e2d42;--g:#101c2c;--cloud:#66778f}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#scene{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%}
+
+header{position:absolute;left:48px;right:48px;top:30px;display:flex;justify-content:space-between;align-items:flex-start}
+#place{display:flex;align-items:center;min-height:60px;max-width:740px;font-size:32px;font-weight:600;text-align:left}
+#place svg{margin-right:10px;width:30px;height:30px;fill:currentColor;flex:none}
+#place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#when{text-align:right}
+#clock{display:block;font-size:68px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+#clock small{font-size:30px;margin-left:8px}
+#date{font-size:26px;font-weight:500}
+
+#now{position:absolute;left:48px;right:48px;top:112px;display:flex;align-items:flex-start}
+#temp{font-size:216px;font-weight:500;line-height:1;letter-spacing:-.04em;margin-left:-8px}
+#temp sup{font-size:.5em;vertical-align:top;line-height:1.2;font-weight:400;letter-spacing:0}
+#summary{margin:44px 0 0 22px;flex:1}
+#cond{font-size:42px;font-weight:700;line-height:1.1;margin-bottom:10px}
+#feels,#hilo{font-size:27px;font-weight:500}
+#facts{margin-top:40px;display:grid;grid-template-columns:auto auto;grid-gap:4px 18px;font-size:22px;line-height:1.2}
+#facts dt{font-weight:500}
+#facts dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+#ground{position:absolute;left:0;right:0;top:392px;bottom:0;background:var(--g)}
+#hours{height:214px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
+#hours::-webkit-scrollbar{display:none}
+#hours svg{display:block}
+#hours text{fill:#fff;font-size:21px;font-weight:500;text-anchor:middle}
+#hours .t{font-size:25px;font-weight:700}
+#hours .p{fill:#9fdcff;font-weight:600}
+#hours .d{font-weight:800}
+#days{display:grid;grid-template-columns:repeat(7,1fr);padding:0 34px;grid-gap:6px}
+#days button{height:150px;padding:0 14px;border-radius:16px;text-align:left}
+#days div.c{display:grid;grid-template-columns:62px 1fr;align-items:center;grid-column-gap:8px}
+#days button.on{background:rgba(255,255,255,.13)}
+#days b{grid-column:1/3;font-size:25px;font-weight:700}
+#days svg{width:62px;height:62px}
+#days .r{font-size:28px;font-weight:700;line-height:1.1}
+#days .r span{display:block;font-weight:500;opacity:.78}
+#days i{grid-column:1/3;font-style:normal;font-size:20px;font-weight:600;color:#9fdcff;min-height:25px}
+footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-content:space-between;font-size:18px;color:rgba(255,255,255,.82)}
+#update{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:44px;padding:0 24px;border-radius:12px;background:#fff;color:#14222e;font-weight:700;font-size:20px}
+#status.bad{font-weight:700;color:#ffd0a8}
+#message{position:absolute;left:48px;top:240px;width:760px;font-size:34px;font-weight:600;line-height:1.3}
+
+/* Everything you type into sits in the top half, clear of the on-screen keyboard. */
+#panel{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--g);padding:32px 48px}
+.row{display:flex}
+.row>*+*{margin-left:18px}
+#q{flex:1;height:72px;border-radius:16px;background:#fff;color:#14222e;padding:0 24px;font-size:30px;user-select:text;-webkit-user-select:text}
+#q::placeholder{color:#5a6875}
+#close{height:72px;padding:0 32px;border-radius:16px;background:rgba(255,255,255,.16);font-weight:700;font-size:26px}
+#results{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px 18px;margin:18px 0;min-height:230px;align-content:start}
+#results button{height:70px;padding:0 24px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;font-size:21px;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#results b{display:block;font-size:25px}
+#results p{grid-column:1/3;font-size:25px;padding:14px 4px}
+.wake{justify-content:space-between;align-items:center;margin-top:18px;font-size:24px;font-weight:600}
+.seg{display:flex;border-radius:16px;background:rgba(0,0,0,.28);padding:6px}
+.seg button{height:60px;padding:0 28px;border-radius:11px;font-weight:600;font-size:23px}
+.seg .on{background:#fff;color:#14222e}

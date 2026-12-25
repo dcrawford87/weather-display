@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather</title>
+<!--HEAD-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="frame">
+<main id="stage" data-sky="cloud">
+  <svg id="scene" viewBox="0 0 1280 800" aria-hidden="true"></svg>
+
+  <header>
+    <button id="place" aria-label="Change location"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg><span id="placeName">Set location</span></button>
+    <div id="when"><b id="clock"></b><span id="date"></span></div>
+  </header>
+
+  <section id="now" hidden>
+    <div id="temp"></div>
+    <div id="summary"><div id="cond"></div><div id="feels"></div><div id="hilo"></div></div>
+    <dl id="facts"></dl>
+  </section>
+
+  <section id="ground" hidden>
+    <div id="hours"></div>
+    <div id="days"></div>
+    <footer><span id="status"></span><button id="update" hidden>Install app update</button><span>Weather data by Open-Meteo.com</span></footer>
+  </section>
+
+  <p id="message" hidden></p>
+
+  <section id="panel" role="dialog" aria-label="Location and settings" hidden>
+    <div class="row">
+      <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="City or ZIP code" aria-label="City or ZIP code">
+      <button id="close">Close</button>
+    </div>
+    <div id="results"></div>
+    <div class="row" id="prefs">
+      <div class="seg" data-pref="units"><button data-v="us">°F, mph</button><button data-v="metric">°C, km/h</button></div>
+      <div class="seg" data-pref="clock"><button data-v="12">12-hour</button><button data-v="24">24-hour</button></div>
+    </div>
+    <div class="row wake"><span>Wake when the camera sees motion</span><div class="seg" data-pref="motion"><button data-v="0">Off</button><button data-v="1">Low</button><button data-v="2">Normal</button><button data-v="3">High</button></div></div>
+    <div class="row wake"><span>Turn the screen off when no one is there</span><div class="seg" data-pref="off"><button data-v="1">1 min</button><button data-v="5">5 min</button><button data-v="15">15 min</button><button data-v="0">Never</button></div></div>
+  </section>
+</main>
+</div>
+<!--PREVIEW-->
+<script>/*JS*/</script>
+</body>
+</html>
