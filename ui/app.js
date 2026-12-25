@@ -264,14 +264,14 @@ const sendPower = () => shell && shell.power && shell.power(+prefs.motion, +pref
 function explain() {
   if ($('panel').hidden || !shell || !shell.status) return;
   const s = JSON.parse(shell.status()), ago = s.motionAgo;
-  const stuck = s.stayAwake && prefs.off !== '0';
-  $('power').firstChild.textContent = stuck ? '“Stay awake” in the display’s developer options is keeping the screen on. Turn it off there.'
+  const ask = s.screenOff === false && prefs.off !== '0';
+  $('power').firstChild.textContent = ask ? 'Other apps can keep the screen on. Let Weather turn it off anyway:'
     : prefs.motion === '0' ? '' : !s.watching ? 'The camera isn’t available. Another app may be using it.'
     : ago < 0 ? 'No motion seen yet.' : 'Motion last seen ' + (ago < 3 ? 'just now' : ago < 60 ? ago + ' seconds ago' : Math.floor(ago / 60) + ' min ago') + '. Each time restarts the countdown.';
-  $('developer').hidden = !stuck;
+  $('allow').hidden = !ask;
 }
 setInterval(explain, 1000);
-$('developer').onclick = () => shell.openDeveloperSettings();
+$('allow').onclick = () => shell.allowScreenOff();
 window.wxNoCamera = () => { prefs.motion = '0'; save('prefs', prefs); marks(); };
 window.wxBusy = () => !$('panel').hidden;                  // the shell waits before switching versions
 window.wxAppUpdate = () => { $('update').hidden = false; }; // a new Android app is downloaded and needs a tap

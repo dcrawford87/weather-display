@@ -79,7 +79,7 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
 #results p{grid-column:1/3;font-size:25px;padding:14px 4px}
 .wake{justify-content:space-between;align-items:center;margin-top:18px;font-size:24px;font-weight:600}
 #power{display:flex;align-items:center;margin-top:20px;font-size:22px;font-weight:500;min-height:56px}
-#developer{margin-left:20px;flex:none;height:56px;padding:0 24px;border-radius:12px;background:#fff;color:#14222e;font-weight:700;font-size:20px}
+#allow{margin-left:20px;flex:none;height:56px;padding:0 24px;border-radius:12px;background:#fff;color:#14222e;font-weight:700;font-size:20px}
 .seg{display:flex;border-radius:16px;background:rgba(0,0,0,.28);padding:6px}
 .seg button{height:60px;padding:0 28px;border-radius:11px;font-weight:600;font-size:23px}
 .seg .on{background:#fff;color:#14222e}
@@ -121,7 +121,7 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
     </div>
     <div class="row wake"><span>Wake when the camera sees motion</span><div class="seg" data-pref="motion"><button data-v="0">Off</button><button data-v="1">Low</button><button data-v="2">Normal</button><button data-v="3">High</button></div></div>
     <div class="row wake"><span>Turn the screen off when no one is there</span><div class="seg" data-pref="off"><button data-v="1">1 min</button><button data-v="5">5 min</button><button data-v="15">15 min</button><button data-v="0">Never</button></div></div>
-    <p id="power"><span></span><button id="developer" hidden>Open that setting</button></p>
+    <p id="power"><span></span><button id="allow" hidden>Allow</button></p>
   </section>
 </main>
 </div>
@@ -391,14 +391,14 @@ const sendPower = () => shell && shell.power && shell.power(+prefs.motion, +pref
 function explain() {
   if ($('panel').hidden || !shell || !shell.status) return;
   const s = JSON.parse(shell.status()), ago = s.motionAgo;
-  const stuck = s.stayAwake && prefs.off !== '0';
-  $('power').firstChild.textContent = stuck ? '“Stay awake” in the display’s developer options is keeping the screen on. Turn it off there.'
+  const ask = s.screenOff === false && prefs.off !== '0';
+  $('power').firstChild.textContent = ask ? 'Other apps can keep the screen on. Let Weather turn it off anyway:'
     : prefs.motion === '0' ? '' : !s.watching ? 'The camera isn’t available. Another app may be using it.'
     : ago < 0 ? 'No motion seen yet.' : 'Motion last seen ' + (ago < 3 ? 'just now' : ago < 60 ? ago + ' seconds ago' : Math.floor(ago / 60) + ' min ago') + '. Each time restarts the countdown.';
-  $('developer').hidden = !stuck;
+  $('allow').hidden = !ask;
 }
 setInterval(explain, 1000);
-$('developer').onclick = () => shell.openDeveloperSettings();
+$('allow').onclick = () => shell.allowScreenOff();
 window.wxNoCamera = () => { prefs.motion = '0'; save('prefs', prefs); marks(); };
 window.wxBusy = () => !$('panel').hidden;                  // the shell waits before switching versions
 window.wxAppUpdate = () => { $('update').hidden = false; }; // a new Android app is downloaded and needs a tap

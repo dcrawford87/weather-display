@@ -10,7 +10,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -161,22 +160,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String status() {
             long seen = WakeService.lastMotion;
-            return "{\"stayAwake\":" + (Settings.Global.getInt(getContentResolver(), Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0)
+            return "{\"screenOff\":" + ScreenOff.allowed(MainActivity.this)
                     + ",\"watching\":" + WakeService.watching
                     + ",\"motionAgo\":" + (seen == 0 ? -1 : (SystemClock.elapsedRealtime() - seen) / 1000) + "}";
         }
 
         @JavascriptInterface
-        public void openDeveloperSettings() {
-            handler.post(new Runnable() {
-                @Override public void run() {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
-                    } catch (Exception e) {
-                        Log.w(TAG, "no developer settings", e);
-                    }
-                }
-            });
+        public void allowScreenOff() {
+            handler.post(new Runnable() { @Override public void run() { ScreenOff.ask(MainActivity.this); } });
         }
 
         @JavascriptInterface
@@ -206,7 +197,10 @@ public class MainActivity extends Activity {
             Log.w(TAG, "using the system sleep time", e);
         }
         getWindow().setAttributes(a);
-        if (off) Log.i(TAG, "no one here, letting the screen turn off");
+        if (!off) return;
+        boolean allowed = ScreenOff.allowed(this);
+        Log.i(TAG, "no one here, turning the screen off" + (allowed ? "" : " if nothing else holds it on"));
+        if (allowed) ScreenOff.now(this);
     }
 
     @Override
