@@ -31,6 +31,9 @@ public class WakeService extends Service {
     static final String MOTION = "motion";
     /** Movement seen while the screen is on; the activity uses it to stay on. */
     static volatile Runnable onMotion;
+    /** For the settings screen: when motion was last seen (elapsedRealtime), and whether the camera is running. */
+    static volatile long lastMotion;
+    static volatile boolean watching;
 
     private static final long FRAME_EVERY = 300;
     /** After the screen changes, its own light changes the picture, and whoever turned it off is still moving. */
@@ -119,6 +122,9 @@ public class WakeService extends Service {
             int[] slowest = null;
             for (int[] r : p.getSupportedPreviewFpsRange()) if (slowest == null || r[1] < slowest[1]) slowest = r;
             if (slowest != null) p.setPreviewFpsRange(slowest[0], slowest[1]);
+            if (p.getSupportedAntibanding() != null && p.getSupportedAntibanding().contains(Camera.Parameters.ANTIBANDING_AUTO)) {
+                p.setAntibanding(Camera.Parameters.ANTIBANDING_AUTO);
+            }
             camera.setParameters(p);
             final int w = best.width, h = best.height;
             camera.setErrorCallback(new Camera.ErrorCallback() {
@@ -138,6 +144,7 @@ public class WakeService extends Service {
             camera.addCallbackBuffer(new byte[w * h * 3 / 2]);
             quietUntil = SystemClock.elapsedRealtime() + QUIET_AFTER_ON; // the exposure settles
             camera.startPreview();
+            watching = true;
             Log.i(MainActivity.TAG, "watching for motion at " + w + "x" + h);
         } catch (Exception e) {
             retry("camera unavailable: " + e);
@@ -145,6 +152,7 @@ public class WakeService extends Service {
     }
 
     private void closeCamera() {
+        watching = false;
         if (camera != null) {
             camera.setPreviewCallbackWithBuffer(null);
             camera.release();
@@ -172,6 +180,7 @@ public class WakeService extends Service {
             quietUntil = SystemClock.elapsedRealtime() + (on ? QUIET_AFTER_ON : QUIET_AFTER_OFF);
         }
         if (!moved || SystemClock.elapsedRealtime() < quietUntil) return;
+        lastMotion = SystemClock.elapsedRealtime();
         main.post(new Runnable() {
             @Override public void run() {
                 if (power.isInteractive()) {

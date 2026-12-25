@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -154,6 +155,28 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void power(final int motion, final int offAfter) {
             handler.post(new Runnable() { @Override public void run() { setPower(motion, offAfter); } });
+        }
+
+        /** What decides whether the screen turns off, for the settings panel. */
+        @JavascriptInterface
+        public String status() {
+            long seen = WakeService.lastMotion;
+            return "{\"stayAwake\":" + (Settings.Global.getInt(getContentResolver(), Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0)
+                    + ",\"watching\":" + WakeService.watching
+                    + ",\"motionAgo\":" + (seen == 0 ? -1 : (SystemClock.elapsedRealtime() - seen) / 1000) + "}";
+        }
+
+        @JavascriptInterface
+        public void openDeveloperSettings() {
+            handler.post(new Runnable() {
+                @Override public void run() {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+                    } catch (Exception e) {
+                        Log.w(TAG, "no developer settings", e);
+                    }
+                }
+            });
         }
 
         @JavascriptInterface

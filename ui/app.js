@@ -227,7 +227,7 @@ function openPanel() {
   $('panel').hidden = false; $('q').value = ''; hits = [];
   $('close').hidden = !place;
   say(place ? 'Current location: ' + [place.name, place.region].filter(Boolean).join(', ') : 'Type your city or ZIP code to get started.');
-  marks();
+  marks(); explain();
 }
 function closePanel() { if (!place || $('panel').hidden) return false; $('q').blur(); $('panel').hidden = true; asked++; return true; }
 function marks() { document.querySelectorAll('.seg').forEach(s => [...s.children].forEach(b => b.className = b.dataset.v === prefs[s.dataset.pref] ? 'on' : '')); }
@@ -260,6 +260,18 @@ window.wxBack = closePanel;               // Android's Back button
 const shell = window.WxShell;
 function healthy() { if (shell) shell.ok(); }              // without this within a minute, the shell goes back to the previous version
 const sendPower = () => shell && shell.power && shell.power(+prefs.motion, +prefs.off);
+/* Says what is keeping the screen on, while the settings are open. */
+function explain() {
+  if ($('panel').hidden || !shell || !shell.status) return;
+  const s = JSON.parse(shell.status()), ago = s.motionAgo;
+  const stuck = s.stayAwake && prefs.off !== '0';
+  $('power').firstChild.textContent = stuck ? '“Stay awake” in the display’s developer options is keeping the screen on. Turn it off there.'
+    : prefs.motion === '0' ? '' : !s.watching ? 'The camera isn’t available. Another app may be using it.'
+    : ago < 0 ? 'No motion seen yet.' : 'Motion last seen ' + (ago < 3 ? 'just now' : ago < 60 ? ago + ' seconds ago' : Math.floor(ago / 60) + ' min ago') + '. Each time restarts the countdown.';
+  $('developer').hidden = !stuck;
+}
+setInterval(explain, 1000);
+$('developer').onclick = () => shell.openDeveloperSettings();
 window.wxNoCamera = () => { prefs.motion = '0'; save('prefs', prefs); marks(); };
 window.wxBusy = () => !$('panel').hidden;                  // the shell waits before switching versions
 window.wxAppUpdate = () => { $('update').hidden = false; }; // a new Android app is downloaded and needs a tap

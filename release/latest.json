@@ -1,13 +1,13 @@
 {
   "page": {
-    "version": 1,
-    "file": "app-1.html",
-    "sha256": "bbd5ecc91196d6f772fa5912efd5d5877f2dcee8049902b3c64bdd20b11517c1",
+    "version": 2,
+    "file": "app-2.html",
+    "sha256": "d1c5894751f96b54d378f7629fb8ec7b973d855573421f84e896c3e17d9fc095",
     "needsApp": 3
   },
   "app": {
-    "version": 3,
+    "version": 4,
     "file": "weather.apk",
-    "sha256": "09450de887a9530b4c05a041229767d8c5835d9e2b689645ff76e77aa05f7bf2"
+    "sha256": "09c0d2fa975127713ff9f90633a2977966071adf8cb9516f88945a3e3221a3ec"
   }
 }
