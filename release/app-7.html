@@ -90,22 +90,25 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
 .tall #place{max-width:320px;line-height:1.1}
 .tall #place span{white-space:normal;max-height:71px}
 .tall #clock{font-size:108px}
-.tall #temp{font-size:200px}
-.tall #now{display:block;top:150px}
+.tall #temp{font-size:228px}
+.tall #now{display:block;top:160px}
 .tall #temp{float:left;margin-right:22px}
-.tall #summary{margin:36px 0 0;overflow:hidden}
-.tall #facts{position:absolute;left:0;top:208px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:6px 16px;font-size:23px;line-height:1.2}
+.tall #summary{margin:44px 0 0;overflow:hidden}
+.tall #cond{font-size:47px}
+.tall #feels,.tall #hilo{font-size:30px}
+.tall #facts{position:absolute;left:0;top:240px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:5px 16px;font-size:25px;line-height:1.2}
 .tall #facts dt:nth-of-type(even){margin-left:20px}
-.tall #ground{top:560px}
-.tall #days{grid-template-columns:1fr;grid-gap:6px}
-.tall #days button{height:138px}
-.tall #days div.c{grid-template-columns:104px 1fr auto;grid-column-gap:24px}
-.tall #days svg{width:104px;height:104px}
-.tall #days .n{font-size:26px}
-.tall #days b{font-size:32px}
-.tall #days i{font-size:23px}
-.tall #days .r{font-size:50px}
-.tall #days .r span{font-size:34px}
+.tall #ground{top:640px}
+.tall #hours{height:257px}
+/* The three days and the footer fill the bottom 30%. */
+.tall #days{grid-template-columns:1fr;grid-gap:4px}
+.tall #days button{height:108px}
+.tall #days div.c{grid-template-columns:92px 1fr auto;grid-column-gap:24px}
+.tall #days .n{font-size:24px;line-height:1.2}
+.tall #days b{font-size:30px}
+.tall #days i{font-size:21px}
+.tall #days .r{font-size:46px}
+.tall #days .r span{font-size:32px}
 .tall #message{width:704px;top:300px}
 .tall #prefs{flex-wrap:wrap}
 .tall #prefs .seg[data-pref=turn]{margin:18px 0 0}
@@ -232,12 +235,12 @@ function scene(sky, kind, day) {
   const many = (n, f) => Array.from({ length: n }, f).join('');
   const puff = (x, y, s, o) => `<path d="${CLOUD}" transform="translate(${x} ${y}) scale(${s})" fill="var(--cloud)" opacity="${o}"/>`;
   let s = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>';
-  const w = tall ? 800 : 1280, down = tall ? 140 : 0;         // portrait has a taller sky, with the sun lower down
+  const w = tall ? 800 : 1280, down = tall ? 220 : 0;         // portrait has a taller sky, with the sun lower down
   $('scene').setAttribute('viewBox', tall ? '0 0 800 1280' : '0 0 1280 800');
   s += `<rect width="${w}" height="${420 + down}" fill="url(#sk)"/>`;
   if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (300 + down) | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
-  s += `<g transform="${tall ? 'translate(-130 270)' : ''}">`;
-  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 150 : 318}" r="58" fill="#ffe0a3"/>`
+  s += `<g transform="${tall ? 'translate(-120 325)' : ''}">`;
+  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 175 : 318}" r="58" fill="#ffe0a3"/>`
     : day ? '<circle cx="770" cy="118" r="50" fill="#ffe27a"/>' : '<path transform="translate(715 52) scale(1.800)" d="M41 45A19 19 0 0 1 30 10a22 22 0 1 0 24 30 19 19 0 0 1-13 5z" fill="#f3e9c6"/>';
   if (kind === 'partly') s += puff(690, 92, 3, .75) + (tall ? '' : puff(480, 10, 2, .4));
   s += `</g><g transform="${tall ? 'translate(-250 60)' : ''}">`;
@@ -248,7 +251,7 @@ function scene(sky, kind, day) {
   s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/></g>';
   if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * w | 0} ${rnd() * (350 + down) | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
   if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (380 + down) | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
-  if (kind === 'storm') s += `<path transform="${tall ? 'translate(-230 170)' : ''}" d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>`;
+  if (kind === 'storm') s += `<path transform="${tall ? 'translate(-215 245)' : ''}" d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>`;
   stage.dataset.sky = sky;
   $('scene').innerHTML = s;
 }
@@ -331,8 +334,8 @@ function render() {
   const vs = hrs.map(o => o.v), lo = Math.min(...vs), span = Math.max(Math.max(...vs) - lo, 8);
   const x = i => X0 + i * W, y = v => 170 - (v - lo) / span * 56;
   const line = hrs.map((o, i) => i ? `C${x(i) - W / 2} ${y(hrs[i - 1].v).toFixed(1)} ${x(i) - W / 2} ${y(o.v).toFixed(1)} ${x(i)} ${y(o.v).toFixed(1)}` : `M${x(0)} ${y(o.v).toFixed(1)}`).join('');
-  const w = X0 * 2 + (hrs.length - 1) * W;
-  $('hours').innerHTML = `<svg width="${w}" height="214" viewBox="0 0 ${w} 214"><path d="${line}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>` + hrs.map((o, i) => {
+  const w = X0 * 2 + (hrs.length - 1) * W, big = tall ? 1.2 : 1, step = W * big; // portrait has room for a larger strip
+  $('hours').innerHTML = `<svg width="${w * big}" height="${214 * big}" viewBox="0 0 ${w} 214"><path d="${line}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>` + hrs.map((o, i) => {
     const first = i && at(o.t).getUTCHours() === 0;
     return `<text class="${first ? 'd' : ''}" x="${x(i)}" y="30">${i ? first ? DAY[at(o.t).getUTCDay()].slice(0, 3) : hour(o.t) : 'Now'}</text>` +
       `<svg x="${x(i) - 23}" y="38" width="46" height="46" viewBox="0 0 64 64">${icon(o.c, o.d)}</svg>` +
@@ -345,13 +348,13 @@ function render() {
       `<div class="n"><b>${DAY[at(t).getUTCDay()]}</b>${words(c, 1)}<i>${p >= 10 ? pct(p) + ' ' + (snowy(c, d.temperature_2m_max[j]) ? 'snow' : 'rain') : ''}</i></div>` +
       `<div class="r">${deg(d.temperature_2m_max[j])}<span>${deg(d.temperature_2m_min[j])}</span></div></div></button>`; }).join('');
   $('hours').onscroll = () => {
-    const o = hrs[Math.min(hrs.length - 1, Math.max(0, Math.round($('hours').scrollLeft / W)))];
+    const o = hrs[Math.min(hrs.length - 1, Math.max(0, Math.round($('hours').scrollLeft / step)))];
     for (const b of $('days').children) b.className = dayNo(+b.dataset.t) === dayNo(o.t) ? 'on' : '';
   };
   $('days').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const i = b.className === 'on' ? 0 : hrs.findIndex(o => dayNo(o.t) === dayNo(+b.dataset.t)); // tapping it again goes back to now
-    $('hours').scrollTo({ left: Math.max(0, i) * W, behavior: 'smooth' });
+    $('hours').scrollTo({ left: Math.max(0, i) * step, behavior: 'smooth' });
   };
   $('hours').onscroll();
   status();
@@ -453,7 +456,7 @@ function fit() {
   const W1 = tall ? 800 : 1280, H1 = tall ? 1280 : 800, s = Math.min(w / W1, h / H1);
   stage.style.transform = `translate(${(w - W1 * s) / 2}px,${(h - H1 * s) / 2}px) scale(${s})`;
   stage.className = tall ? 'tall' : '';
-  if (tall !== was) { if (wx) sky(); else if (sky.key) { sky.key = ''; render(); } }
+  if (tall !== was) { if (wx) { render(); $('hours').scrollLeft = 0; } else if (sky.key) { sky.key = ''; render(); } }
 }
 addEventListener('resize', fit); fit();
 addEventListener('online', refresh);
