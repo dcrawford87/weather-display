@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -61,6 +62,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("updates", MODE_PRIVATE);
         bundled = getResources().getInteger(R.integer.page_version);
+
+        turn(prefs.getString("turn", "auto"));
 
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(11, 23, 43));
@@ -166,6 +169,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void orientation(final String way) {
+            handler.post(new Runnable() {
+                @Override public void run() {
+                    prefs.edit().putString("turn", way).apply();
+                    turn(way);
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void allowScreenOff() {
             handler.post(new Runnable() { @Override public void run() { ScreenOff.ask(MainActivity.this); } });
         }
@@ -207,6 +220,13 @@ public class MainActivity extends Activity {
     public boolean dispatchTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) active();
         return super.dispatchTouchEvent(e);
+    }
+
+    /** The sensor picks which way up, because plain "landscape" is upside down on the ThinkSmart View's panel. */
+    private void turn(String way) {
+        setRequestedOrientation("landscape".equals(way) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : "portrait".equals(way) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                : ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
     }
 
     private void setPower(int motion, int offAfter) {

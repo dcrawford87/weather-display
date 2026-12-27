@@ -9,9 +9,10 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('wx.' + k)
 const save = (k, v) => { try { localStorage.setItem('wx.' + k, JSON.stringify(v)); } catch (e) {} };
 const usLocale = /-US$/i.test(navigator.language || '');
 let prefs = load('prefs', { units: usLocale ? 'us' : 'metric', clock: usLocale ? '12' : '24' });
-prefs = Object.assign({ motion: '2', off: '5' }, prefs);  // wake on motion 0-3, minutes until the screen turns off (0 is never)
+prefs = Object.assign({ motion: '2', off: '5', turn: 'auto' }, prefs);  // wake on motion 0-3, minutes until the screen turns off (0 is never)
 let place = load('place', null);
 let cache = load('cache', null);          // {at, key, data}
+let tall = false;                          // portrait
 let wx = null, failed = false, busy = false, retry = 0;
 
 /* ---------- data source: swap these two functions to use another provider ---------- */
@@ -72,18 +73,24 @@ function scene(sky, kind, day) {
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const many = (n, f) => Array.from({ length: n }, f).join('');
   const puff = (x, y, s, o) => `<path d="${CLOUD}" transform="translate(${x} ${y}) scale(${s})" fill="var(--cloud)" opacity="${o}"/>`;
-  let s = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><rect width="1280" height="420" fill="url(#sk)"/>';
-  if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * 1280 | 0}" cy="${rnd() * 300 | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
-  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? '<circle cx="770" cy="318" r="58" fill="#ffe0a3"/>'
+  let s = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>';
+  const w = tall ? 800 : 1280, down = tall ? 140 : 0;         // portrait has a taller sky, with the sun lower down
+  $('scene').setAttribute('viewBox', tall ? '0 0 800 1280' : '0 0 1280 800');
+  s += `<rect width="${w}" height="${420 + down}" fill="url(#sk)"/>`;
+  if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (300 + down) | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
+  s += `<g transform="${tall ? 'translate(-130 270)' : ''}">`;
+  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 150 : 318}" r="58" fill="#ffe0a3"/>`
     : day ? '<circle cx="770" cy="118" r="50" fill="#ffe27a"/>' : '<path transform="translate(715 52) scale(1.800)" d="M41 45A19 19 0 0 1 30 10a22 22 0 1 0 24 30 19 19 0 0 1-13 5z" fill="#f3e9c6"/>';
-  if (kind === 'partly') s += puff(690, 92, 3, .75) + puff(480, 10, 2, .4);
-  else if (kind !== 'clear') s += puff(430, -60, 5, .26) + puff(690, -50, 6, .3) + puff(980, 20, 5, .2) + puff(-60, -30, 5, .16);
+  if (kind === 'partly') s += puff(690, 92, 3, .75) + (tall ? '' : puff(480, 10, 2, .4));
+  s += `</g><g transform="${tall ? 'translate(-250 60)' : ''}">`;
+  if (kind !== 'partly' && kind !== 'clear') s += puff(430, -60, 5, .26) + puff(690, -50, 6, .3) + puff(980, 20, 5, .2) + puff(-60, -30, 5, .16);
+  s += `</g><g transform="translate(0 ${down})">`;
   s += '<path d="M0 356C120 330 220 336 330 340S500 292 640 296s260 60 640 58v66H0z" fill="var(--h1)"/>';
   if (kind === 'fog') s += '<path d="M0 330h1280v34H0z" fill="var(--cloud)" opacity=".5"/>';
-  s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/>';
-  if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * 1280 | 0} ${rnd() * 350 | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
-  if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * 1280 | 0}" cy="${rnd() * 380 | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
-  if (kind === 'storm') s += '<path d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>';
+  s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/></g>';
+  if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * w | 0} ${rnd() * (350 + down) | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
+  if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (380 + down) | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
+  if (kind === 'storm') s += `<path transform="${tall ? 'translate(-230 170)' : ''}" d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>`;
   stage.dataset.sky = sky;
   $('scene').innerHTML = s;
 }
@@ -126,7 +133,7 @@ function tick() {
   }
 }
 function sky() {
-  const c = wx.current, k = code(c.weather_code)[1], s = skyFor(k, c.is_day, nowSec()), key = s + k + c.is_day;
+  const c = wx.current, k = code(c.weather_code)[1], s = skyFor(k, c.is_day, nowSec()), key = s + k + c.is_day + tall;
   if (sky.key !== key) { sky.key = key; scene(s, k, c.is_day); }
 }
 const W = 86, X0 = 82;
@@ -252,6 +259,7 @@ $('results').onclick = e => {
 document.querySelectorAll('.seg').forEach(s => s.onclick = e => {
   const b = e.target.closest('button'); if (!b || prefs[s.dataset.pref] === b.dataset.v) return;
   prefs[s.dataset.pref] = b.dataset.v; save('prefs', prefs); marks();
+  if (s.dataset.pref === 'turn') return sendTurn();
   if (s.dataset.pref === 'motion' || s.dataset.pref === 'off') sendPower(); else start();
 });
 window.wxBack = closePanel;               // Android's Back button
@@ -272,15 +280,22 @@ function explain() {
 }
 setInterval(explain, 1000);
 $('allow').onclick = () => shell.allowScreenOff();
+const turner = shell && shell.orientation ? v => shell.orientation(v) : window.WX_TURN;
+const sendTurn = () => turner && turner(prefs.turn);
+document.querySelector('[data-pref=turn]').hidden = !turner;
 window.wxNoCamera = () => { prefs.motion = '0'; save('prefs', prefs); marks(); };
 window.wxBusy = () => !$('panel').hidden;                  // the shell waits before switching versions
 window.wxAppUpdate = () => { $('update').hidden = false; }; // a new Android app is downloaded and needs a tap
 $('update').onclick = () => shell && shell.install();
 
-/* ---------- fit the 1280 x 800 layout to whatever screen it is on ---------- */
+/* ---------- fit the 1280 x 800 (or 800 x 1280) layout to whatever screen it is on ---------- */
 function fit() {
-  const w = frame.clientWidth, h = frame.clientHeight, s = Math.min(w / 1280, h / 800);
-  stage.style.transform = `translate(${(w - 1280 * s) / 2}px,${(h - 800 * s) / 2}px) scale(${s})`;
+  const w = frame.clientWidth, h = frame.clientHeight, was = tall;
+  tall = h > w;
+  const W1 = tall ? 800 : 1280, H1 = tall ? 1280 : 800, s = Math.min(w / W1, h / H1);
+  stage.style.transform = `translate(${(w - W1 * s) / 2}px,${(h - H1 * s) / 2}px) scale(${s})`;
+  stage.className = tall ? 'tall' : '';
+  if (tall !== was) { if (wx) sky(); else if (sky.key) { sky.key = ''; render(); } }
 }
 addEventListener('resize', fit); fit();
 addEventListener('online', refresh);
@@ -290,5 +305,5 @@ window.wxReload = () => { if (window.WX_PLACE) place = window.WX_PLACE; cache = 
 if (!place && window.WX_PLACE) place = window.WX_PLACE;
 start();
 if (!place) { openPanel(); healthy(); }
-sendPower();
+sendPower(); sendTurn();
 }

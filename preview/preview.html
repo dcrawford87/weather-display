@@ -2,6 +2,7 @@
 body{overflow:auto;height:auto;background:#d9dee2;color:#14222e;padding:clamp(12px,2.5vw,32px)}
 html{height:auto}
 #frame{max-width:1180px;height:auto;aspect-ratio:16/10;margin:auto;border-radius:clamp(8px,1.4vw,18px);box-shadow:0 0 0 clamp(6px,1.2vw,16px) #16191c}
+#frame.up{aspect-ratio:10/16;max-width:min(560px,calc((100vh - 60px)*.625))}
 #tools{max-width:1180px;margin:clamp(22px,3vw,40px) auto 0;font-size:16px;line-height:1.5}
 #tools div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 #tools button{min-height:44px;padding:0 16px;border-radius:10px;background:#fff;color:#14222e;font-weight:600}
@@ -9,8 +10,9 @@ html{height:auto}
 #tools button:focus-visible{outline-color:#16191c}
 </style>
 <section id="tools">
+<div id="turns"><button id="flat" class="on">Landscape</button><button id="up">Portrait</button></div>
 <div id="scenes"></div>
-<p>Preview at the display’s 1280 × 800 shape, with made-up weather. Pick a sky above, tap a day, or tap the location. The app on the display uses live data.</p>
+<p>Preview at the display’s size, in landscape or portrait, with made-up weather. Pick a direction and a sky above, tap a day, or tap the location. The app on the display uses live data.</p>
 </section>
 <script>
 {
@@ -36,6 +38,8 @@ window.WX_SAMPLE={
   return Promise.resolve({utc_offset_seconds:o,
    current:{temperature_2m:T,apparent_temperature:T-(u==='us'?3:1.7),relative_humidity_2m:prob[c0]>40?88:57,is_day:H.is_day[n],weather_code:c0,wind_speed_10m:K(wind),wind_gusts_10m:K(wind*1.8),wind_direction_10m:230},
    hourly:H,daily:{time:codes.map((_,i)=>t0+i*86400),weather_code:codes,temperature_2m_max:hi.map(F),temperature_2m_min:lo.map(F),sunrise:codes.map((_,i)=>t0+(i*24+rise)*3600),sunset:codes.map((_,i)=>t0+(i*24+set)*3600),precipitation_probability_max:codes.map(c=>prob[c]),uv_index_max:codes.map(c=>c<3?6:2)}})}};
+window.WX_TURN=v=>{const up=v==='portrait';document.getElementById('frame').className=up?'up':'';document.getElementById('up').className=up?'on':'';document.getElementById('flat').className=up?'':'on';dispatchEvent(new Event('resize'))};
+for(const [i,v] of [['flat','landscape'],['up','portrait']])document.getElementById(i).onclick=()=>window.WX_TURN(v);
 const el=document.getElementById('scenes');
 const draw=()=>{el.innerHTML=Object.keys(S).map(k=>`<button class="${k===cur?'on':''}">${k}</button>`).join('')};
 el.onclick=e=>{if(e.target.tagName!=='BUTTON')return;cur=e.target.textContent;draw();window.wxReload()};

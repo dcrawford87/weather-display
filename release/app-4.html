@@ -10,7 +10,7 @@
 html,body{height:100%}
 body{background:#0b172b;overflow:hidden;font-family:Figtree,Roboto,sans-serif}
 #frame{position:relative;width:100%;height:100%;overflow:hidden}
-/* The layout is always drawn at 1280 x 800 and scaled to the screen, so Android's display-size setting never breaks it. */
+/* The layout is always drawn at 1280 x 800, or 800 x 1280 in portrait (.tall), and scaled to the screen, so Android's display-size setting never breaks it. */
 #stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden;color:#fff;font-size:22px;line-height:1.25;user-select:none;-webkit-user-select:none;
   --s1:#4e6b82;--s2:#a9bcc8;--h1:#7d9799;--h2:#4c6a6c;--g:#1d3a40;--cloud:#e3eaee}
 #stage[data-sky=clear]{--s1:#1c68b0;--s2:#69abd9;--h1:#69a58f;--h2:#3c7a68;--g:#14403d;--cloud:#fff}
@@ -83,6 +83,31 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
 .seg{display:flex;border-radius:16px;background:rgba(0,0,0,.28);padding:6px}
 .seg button{height:60px;padding:0 28px;border-radius:11px;font-weight:600;font-size:23px}
 .seg .on{background:#fff;color:#14222e}
+
+/* Portrait */
+.tall#stage{width:800px;height:1280px}
+.tall #place{max-width:420px}
+.tall #temp{font-size:200px}
+.tall #now{display:block}
+.tall #temp{float:left;margin-right:22px}
+.tall #summary{margin:36px 0 0;overflow:hidden}
+.tall #facts{position:absolute;left:0;top:226px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:6px 16px;font-size:23px}
+.tall #facts dt:nth-of-type(even){margin-left:20px}
+.tall #ground{top:560px}
+.tall #days{grid-template-columns:1fr;grid-gap:0;padding:0 34px}
+.tall #days button{height:62px}
+.tall #days div.c{grid-template-columns:110px 60px 1fr auto;grid-column-gap:18px}
+.tall #days b{grid-area:1/1}
+.tall #days svg{grid-area:1/2;width:52px;height:52px}
+.tall #days i{grid-area:1/3;font-size:23px}
+.tall #days .r{grid-area:1/4;display:flex}
+.tall #days .r span{width:76px;text-align:right}
+.tall #message{width:704px;top:300px}
+.tall #prefs{flex-wrap:wrap}
+.tall #prefs .seg[data-pref=turn]{margin:18px 0 0}
+.tall .wake{display:block;margin-top:26px}
+.tall .wake .seg{margin:12px 0 0}
+.tall .wake .seg button{flex:1}
 </style>
 </head>
 <body>
@@ -118,6 +143,7 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
     <div class="row" id="prefs">
       <div class="seg" data-pref="units"><button data-v="us">°F, mph</button><button data-v="metric">°C, km/h</button></div>
       <div class="seg" data-pref="clock"><button data-v="12">12-hour</button><button data-v="24">24-hour</button></div>
+      <div class="seg" data-pref="turn" hidden><button data-v="auto">Auto-rotate</button><button data-v="landscape">Landscape</button><button data-v="portrait">Portrait</button></div>
     </div>
     <div class="row wake"><span>Wake when the camera sees motion</span><div class="seg" data-pref="motion"><button data-v="0">Off</button><button data-v="1">Low</button><button data-v="2">Normal</button><button data-v="3">High</button></div></div>
     <div class="row wake"><span>Turn the screen off when no one is there</span><div class="seg" data-pref="off"><button data-v="1">1 min</button><button data-v="5">5 min</button><button data-v="15">15 min</button><button data-v="0">Never</button></div></div>
@@ -136,9 +162,10 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('wx.' + k)
 const save = (k, v) => { try { localStorage.setItem('wx.' + k, JSON.stringify(v)); } catch (e) {} };
 const usLocale = /-US$/i.test(navigator.language || '');
 let prefs = load('prefs', { units: usLocale ? 'us' : 'metric', clock: usLocale ? '12' : '24' });
-prefs = Object.assign({ motion: '2', off: '5' }, prefs);  // wake on motion 0-3, minutes until the screen turns off (0 is never)
+prefs = Object.assign({ motion: '2', off: '5', turn: 'auto' }, prefs);  // wake on motion 0-3, minutes until the screen turns off (0 is never)
 let place = load('place', null);
 let cache = load('cache', null);          // {at, key, data}
+let tall = false;                          // portrait
 let wx = null, failed = false, busy = false, retry = 0;
 
 /* ---------- data source: swap these two functions to use another provider ---------- */
@@ -199,18 +226,24 @@ function scene(sky, kind, day) {
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const many = (n, f) => Array.from({ length: n }, f).join('');
   const puff = (x, y, s, o) => `<path d="${CLOUD}" transform="translate(${x} ${y}) scale(${s})" fill="var(--cloud)" opacity="${o}"/>`;
-  let s = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><rect width="1280" height="420" fill="url(#sk)"/>';
-  if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * 1280 | 0}" cy="${rnd() * 300 | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
-  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? '<circle cx="770" cy="318" r="58" fill="#ffe0a3"/>'
+  let s = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>';
+  const w = tall ? 800 : 1280, down = tall ? 140 : 0;         // portrait has a taller sky, with the sun lower down
+  $('scene').setAttribute('viewBox', tall ? '0 0 800 1280' : '0 0 1280 800');
+  s += `<rect width="${w}" height="${420 + down}" fill="url(#sk)"/>`;
+  if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (300 + down) | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
+  s += `<g transform="${tall ? 'translate(-130 270)' : ''}">`;
+  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 150 : 318}" r="58" fill="#ffe0a3"/>`
     : day ? '<circle cx="770" cy="118" r="50" fill="#ffe27a"/>' : '<path transform="translate(715 52) scale(1.800)" d="M41 45A19 19 0 0 1 30 10a22 22 0 1 0 24 30 19 19 0 0 1-13 5z" fill="#f3e9c6"/>';
-  if (kind === 'partly') s += puff(690, 92, 3, .75) + puff(480, 10, 2, .4);
-  else if (kind !== 'clear') s += puff(430, -60, 5, .26) + puff(690, -50, 6, .3) + puff(980, 20, 5, .2) + puff(-60, -30, 5, .16);
+  if (kind === 'partly') s += puff(690, 92, 3, .75) + (tall ? '' : puff(480, 10, 2, .4));
+  s += `</g><g transform="${tall ? 'translate(-250 60)' : ''}">`;
+  if (kind !== 'partly' && kind !== 'clear') s += puff(430, -60, 5, .26) + puff(690, -50, 6, .3) + puff(980, 20, 5, .2) + puff(-60, -30, 5, .16);
+  s += `</g><g transform="translate(0 ${down})">`;
   s += '<path d="M0 356C120 330 220 336 330 340S500 292 640 296s260 60 640 58v66H0z" fill="var(--h1)"/>';
   if (kind === 'fog') s += '<path d="M0 330h1280v34H0z" fill="var(--cloud)" opacity=".5"/>';
-  s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/>';
-  if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * 1280 | 0} ${rnd() * 350 | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
-  if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * 1280 | 0}" cy="${rnd() * 380 | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
-  if (kind === 'storm') s += '<path d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>';
+  s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/></g>';
+  if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * w | 0} ${rnd() * (350 + down) | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
+  if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (380 + down) | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
+  if (kind === 'storm') s += `<path transform="${tall ? 'translate(-230 170)' : ''}" d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>`;
   stage.dataset.sky = sky;
   $('scene').innerHTML = s;
 }
@@ -253,7 +286,7 @@ function tick() {
   }
 }
 function sky() {
-  const c = wx.current, k = code(c.weather_code)[1], s = skyFor(k, c.is_day, nowSec()), key = s + k + c.is_day;
+  const c = wx.current, k = code(c.weather_code)[1], s = skyFor(k, c.is_day, nowSec()), key = s + k + c.is_day + tall;
   if (sky.key !== key) { sky.key = key; scene(s, k, c.is_day); }
 }
 const W = 86, X0 = 82;
@@ -379,6 +412,7 @@ $('results').onclick = e => {
 document.querySelectorAll('.seg').forEach(s => s.onclick = e => {
   const b = e.target.closest('button'); if (!b || prefs[s.dataset.pref] === b.dataset.v) return;
   prefs[s.dataset.pref] = b.dataset.v; save('prefs', prefs); marks();
+  if (s.dataset.pref === 'turn') return sendTurn();
   if (s.dataset.pref === 'motion' || s.dataset.pref === 'off') sendPower(); else start();
 });
 window.wxBack = closePanel;               // Android's Back button
@@ -399,15 +433,22 @@ function explain() {
 }
 setInterval(explain, 1000);
 $('allow').onclick = () => shell.allowScreenOff();
+const turner = shell && shell.orientation ? v => shell.orientation(v) : window.WX_TURN;
+const sendTurn = () => turner && turner(prefs.turn);
+document.querySelector('[data-pref=turn]').hidden = !turner;
 window.wxNoCamera = () => { prefs.motion = '0'; save('prefs', prefs); marks(); };
 window.wxBusy = () => !$('panel').hidden;                  // the shell waits before switching versions
 window.wxAppUpdate = () => { $('update').hidden = false; }; // a new Android app is downloaded and needs a tap
 $('update').onclick = () => shell && shell.install();
 
-/* ---------- fit the 1280 x 800 layout to whatever screen it is on ---------- */
+/* ---------- fit the 1280 x 800 (or 800 x 1280) layout to whatever screen it is on ---------- */
 function fit() {
-  const w = frame.clientWidth, h = frame.clientHeight, s = Math.min(w / 1280, h / 800);
-  stage.style.transform = `translate(${(w - 1280 * s) / 2}px,${(h - 800 * s) / 2}px) scale(${s})`;
+  const w = frame.clientWidth, h = frame.clientHeight, was = tall;
+  tall = h > w;
+  const W1 = tall ? 800 : 1280, H1 = tall ? 1280 : 800, s = Math.min(w / W1, h / H1);
+  stage.style.transform = `translate(${(w - W1 * s) / 2}px,${(h - H1 * s) / 2}px) scale(${s})`;
+  stage.className = tall ? 'tall' : '';
+  if (tall !== was) { if (wx) sky(); else if (sky.key) { sky.key = ''; render(); } }
 }
 addEventListener('resize', fit); fit();
 addEventListener('online', refresh);
@@ -417,7 +458,7 @@ window.wxReload = () => { if (window.WX_PLACE) place = window.WX_PLACE; cache = 
 if (!place && window.WX_PLACE) place = window.WX_PLACE;
 start();
 if (!place) { openPanel(); healthy(); }
-sendPower();
+sendPower(); sendTurn();
 }
 </script>
 </body>

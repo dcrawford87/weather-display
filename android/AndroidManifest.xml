@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.david.weather" android:versionCode="5" android:versionName="0.5">
+    package="com.david.weather" android:versionCode="6" android:versionName="0.6">
     <uses-sdk android:minSdkVersion="27" android:targetSdkVersion="27" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -11,9 +11,9 @@
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <application android:label="Weather" android:icon="@drawable/icon"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true">
-        <!-- sensorLandscape: plain "landscape" is upside down on the ThinkSmart View's panel -->
+        <!-- MainActivity.turn narrows this to landscape or portrait if someone picks one -->
         <activity android:name=".MainActivity" android:exported="true" android:showWhenLocked="true" android:launchMode="singleTask"
-            android:screenOrientation="sensorLandscape" android:windowSoftInputMode="stateHidden|adjustNothing"
+            android:screenOrientation="fullSensor" android:windowSoftInputMode="stateHidden|adjustNothing"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|locale|fontScale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
