@@ -30,9 +30,9 @@ header{position:absolute;left:48px;right:48px;top:30px;display:flex;justify-cont
 #place svg{margin-right:10px;width:30px;height:30px;fill:currentColor;flex:none}
 #place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #when{text-align:right}
-#clock{display:block;font-size:68px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
-#clock small{font-size:30px;margin-left:8px}
-#date{font-size:26px;font-weight:500}
+#clock{display:block;font-size:116px;letter-spacing:-.02em;margin-top:-8px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+#clock small{font-size:38px;margin-left:10px;letter-spacing:0}
+#date{font-size:27px;font-weight:500}
 
 #now{position:absolute;left:48px;right:48px;top:112px;display:flex;align-items:flex-start}
 #temp{font-size:216px;font-weight:500;line-height:1;letter-spacing:-.04em;margin-left:-8px}
@@ -40,7 +40,7 @@ header{position:absolute;left:48px;right:48px;top:30px;display:flex;justify-cont
 #summary{margin:44px 0 0 22px;flex:1}
 #cond{font-size:42px;font-weight:700;line-height:1.1;margin-bottom:10px}
 #feels,#hilo{font-size:27px;font-weight:500}
-#facts{margin-top:40px;display:grid;grid-template-columns:auto auto;grid-gap:4px 18px;font-size:22px;line-height:1.2}
+#facts{margin-top:76px;display:grid;grid-template-columns:auto auto;grid-gap:0 18px;font-size:20px;line-height:1.2}
 #facts dt{font-weight:500}
 #facts dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 
@@ -87,12 +87,14 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
 
 /* Portrait */
 .tall#stage{width:800px;height:1280px}
-.tall #place{max-width:420px}
+.tall #place{max-width:320px;line-height:1.1}
+.tall #place span{white-space:normal;max-height:71px}
+.tall #clock{font-size:108px}
 .tall #temp{font-size:200px}
-.tall #now{display:block}
+.tall #now{display:block;top:150px}
 .tall #temp{float:left;margin-right:22px}
 .tall #summary{margin:36px 0 0;overflow:hidden}
-.tall #facts{position:absolute;left:0;top:226px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:6px 16px;font-size:23px}
+.tall #facts{position:absolute;left:0;top:208px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:6px 16px;font-size:23px;line-height:1.2}
 .tall #facts dt:nth-of-type(even){margin-left:20px}
 .tall #ground{top:560px}
 .tall #days{grid-template-columns:1fr;grid-gap:6px}
