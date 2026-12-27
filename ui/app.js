@@ -28,7 +28,7 @@ const live = {
     '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
     '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max' +
-    '&timezone=auto&timeformat=unixtime&forecast_days=7' +
+    '&timezone=auto&timeformat=unixtime&forecast_days=5' +
     (units === 'us' ? '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch' : '')),
   search: q => getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q))
     .then(r => (r.results || []).map(p => ({ name: p.name, region: [p.admin1, p.country].filter(Boolean).join(', '), lat: p.latitude, lon: p.longitude })))
@@ -42,6 +42,7 @@ const CODES = { 0: ['Clear', 'clear'], 1: ['Mostly clear', 'clear'], 2: ['Partly
   71: ['Light snow', 'snow'], 73: ['Snow', 'snow'], 75: ['Heavy snow', 'snow'], 77: ['Snow grains', 'snow'],
   80: ['Light showers', 'rain'], 81: ['Showers', 'rain'], 82: ['Heavy showers', 'rain'], 85: ['Snow showers', 'snow'], 86: ['Heavy snow showers', 'snow'],
   95: ['Thunderstorm', 'storm'], 96: ['Thunderstorm, hail', 'storm'], 97: ['Heavy thunderstorm', 'storm'], 99: ['Thunderstorm, hail', 'storm'] };
+const words = (c, day) => day && c === 0 ? 'Sunny' : day && c === 1 ? 'Mostly sunny' : code(c)[0];
 const code = c => CODES[c] || ['Unknown', 'cloud'];
 
 /* ---------- icons, drawn in a 64 x 64 box ---------- */
@@ -136,7 +137,7 @@ function sky() {
   const c = wx.current, k = code(c.weather_code)[1], s = skyFor(k, c.is_day, nowSec()), key = s + k + c.is_day + tall;
   if (sky.key !== key) { sky.key = key; scene(s, k, c.is_day); }
 }
-const W = 86, X0 = 82;
+const W = 86, X0 = 82, DAYS = 3;               // how many days to show after today
 function render() {
   const has = !!wx;
   $('now').hidden = $('ground').hidden = !has;
@@ -156,8 +157,7 @@ function render() {
   const speed = prefs.units === 'us' ? ' mph' : ' km/h';
   const compass = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(c.wind_direction_10m / 45) % 8];
   $('temp').innerHTML = (Math.round(c.temperature_2m) || 0) + '<sup>°</sup>';
-  const label = code(c.weather_code)[0];
-  $('cond').textContent = c.is_day && label === 'Clear' ? 'Sunny' : c.is_day && label === 'Mostly clear' ? 'Mostly sunny' : label;
+  $('cond').textContent = words(c.weather_code, c.is_day);
   $('feels').textContent = 'Feels like ' + deg(c.apparent_temperature);
   $('hilo').textContent = `High ${deg(d.temperature_2m_max[today])}, low ${deg(d.temperature_2m_min[today])}`;
   $('facts').innerHTML = [
@@ -170,7 +170,7 @@ function render() {
   ].map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
 
   let from = h.time.findIndex(t => t + 3600 > now); if (from < 0) from = h.time.length - 1;
-  const hrs = h.time.map((t, i) => ({ t, v: h.temperature_2m[i], p: h.precipitation_probability[i], c: h.weather_code[i], d: h.is_day[i] })).slice(from).filter(o => o.v != null);
+  const hrs = h.time.map((t, i) => ({ t, v: h.temperature_2m[i], p: h.precipitation_probability[i], c: h.weather_code[i], d: h.is_day[i] })).slice(from).filter(o => o.v != null && dayNo(o.t) <= dayNo(now) + DAYS);
   const vs = hrs.map(o => o.v), lo = Math.min(...vs), span = Math.max(Math.max(...vs) - lo, 8);
   const x = i => X0 + i * W, y = v => 170 - (v - lo) / span * 56;
   const line = hrs.map((o, i) => i ? `C${x(i) - W / 2} ${y(hrs[i - 1].v).toFixed(1)} ${x(i) - W / 2} ${y(o.v).toFixed(1)} ${x(i)} ${y(o.v).toFixed(1)}` : `M${x(0)} ${y(o.v).toFixed(1)}`).join('');
@@ -183,16 +183,17 @@ function render() {
       (o.p >= 10 ? `<svg x="${x(i) - (o.p >= 100 ? 38 : 33)}" y="186" width="19" height="19" viewBox="0 0 16 16">${snowy(o.c, o.v) ? FLAKE : DROP}</svg><text class="p" x="${x(i) + 11}" y="203">${pct(o.p)}</text>` : '');
   }).join('') + '</svg>';
 
-  $('days').innerHTML = d.time.slice(today).map((t, i) => { const j = i + today;
-    return `<button data-t="${t}" class="${i ? '' : 'on'}"><div class="c"><b>${i ? DAY[at(t).getUTCDay()].slice(0, 3) : 'Today'}</b><svg viewBox="0 0 64 64">${icon(d.weather_code[j], 1)}</svg>` +
-      `<div class="r">${deg(d.temperature_2m_max[j])}<span>${deg(d.temperature_2m_min[j])}</span></div><i>${d.precipitation_probability_max[j] >= 10 ? pct(d.precipitation_probability_max[j]) + ' ' + (snowy(d.weather_code[j], d.temperature_2m_max[j]) ? 'snow' : 'rain') : ''}</i></div></button>`; }).join('');
+  $('days').innerHTML = d.time.slice(today + 1, today + 1 + DAYS).map((t, i) => { const j = i + today + 1, c = d.weather_code[j], p = d.precipitation_probability_max[j];
+    return `<button data-t="${t}"><div class="c"><svg viewBox="0 0 64 64">${icon(c, 1)}</svg>` +
+      `<div class="n"><b>${DAY[at(t).getUTCDay()]}</b>${words(c, 1)}<i>${p >= 10 ? pct(p) + ' ' + (snowy(c, d.temperature_2m_max[j]) ? 'snow' : 'rain') : ''}</i></div>` +
+      `<div class="r">${deg(d.temperature_2m_max[j])}<span>${deg(d.temperature_2m_min[j])}</span></div></div></button>`; }).join('');
   $('hours').onscroll = () => {
     const o = hrs[Math.min(hrs.length - 1, Math.max(0, Math.round($('hours').scrollLeft / W)))];
     for (const b of $('days').children) b.className = dayNo(+b.dataset.t) === dayNo(o.t) ? 'on' : '';
   };
   $('days').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    const i = hrs.findIndex(o => dayNo(o.t) === dayNo(+b.dataset.t));
+    const i = b.className === 'on' ? 0 : hrs.findIndex(o => dayNo(o.t) === dayNo(+b.dataset.t)); // tapping it again goes back to now
     $('hours').scrollTo({ left: Math.max(0, i) * W, behavior: 'smooth' });
   };
   $('hours').onscroll();

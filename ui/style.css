@@ -46,15 +46,16 @@ header{position:absolute;left:48px;right:48px;top:30px;display:flex;justify-cont
 #hours .t{font-size:25px;font-weight:700}
 #hours .p{fill:#9fdcff;font-weight:600}
 #hours .d{font-weight:800}
-#days{display:grid;grid-template-columns:repeat(7,1fr);padding:0 34px;grid-gap:6px}
+#days{display:grid;grid-template-columns:repeat(3,1fr);padding:0 34px;grid-gap:6px}
 #days button{height:150px;padding:0 14px;border-radius:16px;text-align:left}
-#days div.c{display:grid;grid-template-columns:62px 1fr;align-items:center;grid-column-gap:8px}
 #days button.on{background:rgba(255,255,255,.13)}
-#days b{grid-column:1/3;font-size:25px;font-weight:700}
-#days svg{width:62px;height:62px}
-#days .r{font-size:28px;font-weight:700;line-height:1.1}
-#days .r span{display:block;font-weight:500;opacity:.78}
-#days i{grid-column:1/3;font-style:normal;font-size:20px;font-weight:600;color:#9fdcff;min-height:25px}
+#days div.c{display:grid;grid-template-columns:92px 1fr auto;align-items:center;grid-column-gap:14px}
+#days svg{width:92px;height:92px}
+#days .n{font-size:22px;font-weight:500;line-height:1.3}
+#days b{display:block;font-size:28px;font-weight:700;line-height:1.2}
+#days i{display:block;font-style:normal;font-size:20px;font-weight:600;color:#9fdcff}
+#days .r{font-size:42px;font-weight:700;line-height:1.05;text-align:right;font-variant-numeric:tabular-nums}
+#days .r span{display:block;font-size:30px;font-weight:500;opacity:.78}
 footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-content:space-between;font-size:18px;color:rgba(255,255,255,.82)}
 #update{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:44px;padding:0 24px;border-radius:12px;background:#fff;color:#14222e;font-weight:700;font-size:20px}
 #status.bad{font-weight:700;color:#ffd0a8}
@@ -88,14 +89,15 @@ footer{position:absolute;left:48px;right:48px;bottom:13px;display:flex;justify-c
 .tall #facts{position:absolute;left:0;top:226px;margin:0;grid-template-columns:auto auto auto auto;grid-gap:6px 16px;font-size:23px}
 .tall #facts dt:nth-of-type(even){margin-left:20px}
 .tall #ground{top:560px}
-.tall #days{grid-template-columns:1fr;grid-gap:0;padding:0 34px}
-.tall #days button{height:62px}
-.tall #days div.c{grid-template-columns:110px 60px 1fr auto;grid-column-gap:18px}
-.tall #days b{grid-area:1/1}
-.tall #days svg{grid-area:1/2;width:52px;height:52px}
-.tall #days i{grid-area:1/3;font-size:23px}
-.tall #days .r{grid-area:1/4;display:flex}
-.tall #days .r span{width:76px;text-align:right}
+.tall #days{grid-template-columns:1fr;grid-gap:6px}
+.tall #days button{height:138px}
+.tall #days div.c{grid-template-columns:104px 1fr auto;grid-column-gap:24px}
+.tall #days svg{width:104px;height:104px}
+.tall #days .n{font-size:26px}
+.tall #days b{font-size:32px}
+.tall #days i{font-size:23px}
+.tall #days .r{font-size:50px}
+.tall #days .r span{font-size:34px}
 .tall #message{width:704px;top:300px}
 .tall #prefs{flex-wrap:wrap}
 .tall #prefs .seg[data-pref=turn]{margin:18px 0 0}
