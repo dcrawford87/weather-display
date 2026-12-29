@@ -229,49 +229,32 @@ const DROP = '<path d="M8 1C8 1 2.500 7.500 2.500 11a5.500 5.500 0 0 0 11 0C13.5
 const FLAKE = '<g stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none">' + [0, 60, 120].map(a => `<path d="M8 1v14M5.700 2.600L8 4.900l2.300-2.300M5.700 13.400L8 11.100l2.300 2.300" transform="rotate(${a} 8 8)"/>`).join('') + '</g>';
 const icon = (c, day) => ICON[code(c)[1]](day);
 
-/* ---------- the bears. Each stands at 0,0, faces us or walks left, and is about 120 tall ---------- */
-const oval = (x, y, rx, ry, fill, more) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more || ''}/>`;
-const both = f => f(-1) + f(1);
-const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const INK = '#2b1d18';
-// coats: fur, shaded fur, muzzle and belly
-const BROWN = ['#8f5a36', '#754627', '#dcb184'], HONEY = ['#b97a45', '#9a6133', '#efcf9f'], BLACK = ['#3b3438', '#2a2428', '#b08d72'], POLAR = ['#fffdf7', '#d3dfe8', '#e9eef0'], DUSKY = ['#6b4636', '#563629', '#b08a6c'];
-const bearHead = (c, eyes) => both(i => oval(i * 25, -107, 12, 12, c[0]) + oval(i * 25, -106, 6, 6, c[2])) + oval(0, -84, 36, 31, c[0]) + oval(0, -73, 17, 13, c[2]) +
-  oval(0, -80, 7, 4.5, INK) + stroke('M0 -76v5M-7 -69q3.500 4 7 0q3.500 4 7 0', INK, 2.2) + (eyes || both(i => oval(i * 14, -90, 3.6, 4.2, INK) + oval(i * 14 + 1.2, -91.5, 1.2, 1.2, '#fff')));
-const bearBody = c => oval(0, -32, 40, 33, c[0]) + oval(0, -28, 24, 23, c[2]) + both(i => oval(i * 28, -8, 17, 10, c[1]) + oval(i * 30, -8, 8, 5.500, c[2]));
-const bearArm = (c, i, turn) => oval(i * 34, -40, 10, 21, c[1], `transform="rotate(${turn} ${i * 32} -56)"`);
-const walking = c => [-22, 46].map(x => `<rect x="${x - 9}" y="-36" width="18" height="36" rx="8" fill="${c[1]}"/>`).join('') + oval(58, -60, 8, 8, c[1]) + oval(4, -54, 57, 29, c[0]) + oval(-26, -62, 29, 25, c[0]) +
-  [-42, 28].map(x => `<rect x="${x - 10}" y="-42" width="20" height="42" rx="9" fill="${c[0]}"/>`).join('') + oval(-50, -84, 8, 9, c[1]) + oval(-64, -64, 24, 21, c[0]) + oval(-81, -57, 14, 10, c[2]) + oval(-92, -61, 5, 4, INK) + oval(-70, -70, 3.2, 3.8, INK);
+/* ---------- the bears: one-colour outlines facing left, with their feet at y = 0 ---------- */
+// a smooth closed curve through the points, given as x,y pairs measured from the ground up
+const outline = list => {
+  const p = list.trim().split(/\s+/).map(q => q.split(',').map(Number)), n = p.length, at = i => p[(i + n) % n], f = v => +v.toFixed(1);
+  return `<path d="M${p[0][0]} ${-p[0][1]}` + p.map((a, i) => { const z = at(i - 1), b = at(i + 1), c = at(i + 2);
+    return `C${f(a[0] + (b[0] - z[0]) / 6)} ${f(-a[1] - (b[1] - z[1]) / 6)} ${f(b[0] - (c[0] - a[0]) / 6)} ${f(-b[1] + (c[1] - a[1]) / 6)} ${b[0]} ${-b[1]}`; }).join('') + 'z"/>';
+};
+const WALK = outline(`-96,64 -87,75 -74,83 -66,88 -62,96 -55,96 -52,88 -42,90 -28,100 -12,106 8,101 34,98 62,97 80,87 89,72 90,56 86,40 91,24 91,8 89,1 68,1 67,7 73,13 69,26 59,35 52,24 47,9 43,1 22,1 21,7 30,12 34,24 31,35
+  12,36 -5,38 -8,28 -5,12 -8,1 -28,1 -29,7 -22,12 -24,26 -30,36 -38,27 -46,12 -49,1 -69,1 -70,7 -61,12 -55,26 -53,42 -58,51 -68,54 -80,54 -92,56`);
+const STAND = outline(`10,154 15,160 22,160 26,153 23,143 24,130 22,120 37,110 46,92 50,70 49,52 43,44 37,49 37,38 38,22 37,9 41,1 12,1 10,9 9,22 0,31 -9,22 -10,9 -12,1 -41,1 -37,9 -38,22 -37,38 -37,49 -43,44 -49,52 -50,70 -46,92 -37,110 -22,120 -24,130 -23,143 -26,153 -22,160 -15,160 -10,154 0,156`);
+const SIT = outline(`-50,104 -46,111 -36,114 -29,121 -25,123 -22,131 -14,131 -11,121 6,110 24,90 37,64 43,38 42,16 36,1 -6,1 -8,8 0,14 -6,22 -11,12 -15,1 -37,1 -38,8 -30,13 -30,34 -34,56 -34,72 -32,84 -38,91 -47,94 -51,98`);
+const GRAZE = outline(`-104,8 -103,18 -97,29 -92,41 -92,51 -85,54 -80,48 -64,68 -44,88 -28,100 -12,106 8,101 34,98 62,97 80,87 89,72 90,56 86,40 91,24 91,8 89,1 68,1 67,7 73,13 69,26 59,35 52,24 47,9 43,1 22,1 21,7 30,12 34,24 31,35
+  12,36 -5,38 -8,28 -5,12 -8,1 -28,1 -29,7 -22,12 -24,26 -30,36 -36,27 -40,12 -43,1 -63,1 -64,7 -56,12 -51,26 -53,38 -60,30 -68,19 -80,11 -90,3 -100,2`);
 const BEARS = {
-  // sunglasses
-  clear: () => bearBody(HONEY) + both(i => bearArm(HONEY, i, i * -14)) + bearHead(HONEY, stroke('M-31 -93H31', '#1c2733', 4) + both(i => `<rect x="${i < 0 ? -28 : 4}" y="-97" width="24" height="16" rx="7" fill="#1c2733"/>`) + stroke('M-22 -92l6 0M10 -92l6 0', '#7fa3bd', 2.5)),
-  // out for a walk
-  partly: () => walking(BROWN),
-  // a panda with its bamboo
-  cloud: () => { const c = ['#f7f5ef', '#2f2b30', '#f7f5ef']; return oval(0, -32, 40, 33, c[0]) + both(i => oval(i * 28, -8, 17, 10, c[1]) + oval(i * 25, -107, 12, 12, c[1])) + oval(0, -84, 36, 31, c[0]) +
-    both(i => oval(i * 15, -88, 9, 11, c[1], `transform="rotate(${i * 28} ${i * 15} -88)"`) + oval(i * 14, -89, 3, 3.5, '#fff')) + oval(0, -77, 6, 4, INK) + stroke('M-6 -69q3 4 6 0q3 4 6 0', INK, 2.2) +
-    stroke('M34 -4L10 -74', '#7fb24e', 7) + stroke('M28 -22l5 -2M21 -42l5 -2', '#5c8d35', 3) + '<path d="M22 -40q20-18 30-8q-12 12-30 8zM15 -58q-2-20 12-24q4 14-12 24z" fill="#8fc45a"/>' + bearArm(c, -1, -34) + bearArm(c, 1, 30); },
-  // up to its shoulders in the mist, waving
-  fog: () => bearArm(BROWN, 1, 205) + bearBody(BROWN) + bearArm(BROWN, -1, 14) + bearHead(BROWN),
-  // under an umbrella
-  rain: () => bearBody(BROWN) + stroke('M42 -34L4 -178', '#e9edf0', 4) + bearArm(BROWN, -1, 14) + bearHead(BROWN) + '<path d="M-62 -122Q-52 -176 4 -178T70 -122q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0z" fill="#e2574c"/><path d="M-18 -122Q-16 -164 4 -178Q24 -164 26 -122q-11-10-22 0q-11-10-22 0z" fill="#f27c6d"/>' + stroke('M4 -178v-7', '#e9edf0', 4) + bearArm(BROWN, 1, -28),
-  // a polar bear in a scarf
-  snow: () => bearBody(POLAR) + both(i => bearArm(POLAR, i, i * -14)) + bearHead(POLAR) + '<path d="M14 -56l20 32l-15 6l-14-34z" fill="#b93a3a"/><path d="M-31 -64Q0 -44 31 -64l3 11Q0 -32 -34 -53z" fill="#d94b4b"/>',
-  // keeping out of it in a cave
-  storm: () => '<path d="M-104 6Q-98 -78 -46 -112Q0 -136 48 -108Q98 -76 106 6z" fill="#59607c"/><path d="M-46 -112Q0 -136 48 -108Q70 -94 84 -70Q30 -104 -20 -92Q-60 -84 -84 -52Q-72 -92 -46 -112z" fill="#6c7492"/><path d="M-66 6Q-68 -88 0 -90T66 6z" fill="#14182a"/>' +
-    `<g transform="translate(0 6) scale(.78)">${bearBody(BROWN)}${bearHead(BROWN, both(i => oval(i * 14, -90, 6.5, 7.5, '#fff') + oval(i * 14 - 1, -89, 3, 3.6, INK)))}${both(i => bearArm(BROWN, i, i * 42))}</g>`,
-  // a mother and cub heading home
-  dusk: () => { const c = ['#3d2a4a', '#33223f', '#4a3558']; return walking(c) + `<g transform="translate(112 0) scale(.55)">${walking(c)}</g>`; },
-  // fast asleep
-  night: () => oval(62, -22, 9, 9, DUSKY[1]) + oval(8, -30, 60, 31, DUSKY[0]) + oval(40, -9, 24, 10, DUSKY[1]) + both(i => oval(-46 + i * 19, -47, 9, 9, DUSKY[1])) + oval(-46, -25, 31, 25, DUSKY[0]) + oval(-52, -15, 14, 10, DUSKY[2]) + oval(-53, -20, 6, 4, INK) +
-    stroke('M-70 -28q5 5 10 0M-42 -28q5 5 10 0', INK, 2.6) + oval(-14, -7, 20, 8, DUSKY[1]) + '<g fill="none" stroke="#dfe7f5" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 -74h11l-11 13h11" stroke-width="3.500"/><path d="M6 -98h15l-15 18h15" stroke-width="4" opacity=".8"/><path d="M32 -128h19l-19 23h19" stroke-width="4.500" opacity=".6"/></g>'
+  clear: STAND, partly: WALK, cloud: GRAZE, fog: WALK, snow: WALK, storm: WALK, night: SIT,
+  // under an umbrella: canopy, pole, raised arm
+  rain: `${STAND}<g transform="rotate(5 20 -170)"><path d="M-62-176Q-50-232 20-236T102-176q-14-9-27 0q-14-9-28 0q-14-9-27 0q-14-9-27 0q-14-9-28 0q-14-9-27 0z"/><path d="M20-244v150" fill="none" stroke="var(--g)" stroke-width="5" stroke-linecap="round"/></g><path d="M38-92Q48-104 27-118" fill="none" stroke="var(--g)" stroke-width="19" stroke-linecap="round"/>`,
+  dusk: `${WALK}<g transform="translate(142 0) scale(.5)">${WALK}</g>`                                      // with a cub
 };
 BEARS.sleet = BEARS.rain;
 function bear(sky, kind, day) {
   const who = sky === 'dusk' ? 'dusk' : !day && (kind === 'clear' || kind === 'partly' || kind === 'cloud') ? 'night' : kind;
   // clear of the words in both layouts, and of the lightning
-  const [x, y, size] = tall ? [who === 'dusk' || who === 'storm' ? 420 : 660, 606, who === 'dusk' ? .95 : who === 'storm' ? .8 : who === 'rain' || who === 'sleet' ? .85 : 1] : [who === 'storm' ? 700 : who === 'dusk' ? 858 : 850, 386, who === 'rain' || who === 'sleet' ? 1.05 : 1.2];
-  return `<g transform="translate(${x} ${y}) scale(${size})">${BEARS[who]()}</g>`;
+  const x = tall ? who === 'dusk' || who === 'storm' ? 420 : 660 : who === 'storm' ? 690 : who === 'dusk' ? 830 : 860;
+  const size = ({ clear: .8, storm: .9, rain: .62, sleet: .62, night: .85 }[who] || 1) * (tall ? .92 : 1.15);
+  return `<g transform="translate(${x} ${tall ? 606 : 386}) scale(${size.toFixed(2)})" fill="var(--g)">${BEARS[who]}</g>`;
 }
 
 /* ---------- the landscape behind the numbers ---------- */
