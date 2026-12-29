@@ -1,8 +1,8 @@
 {
   "page": {
-    "version": 7,
-    "file": "app-7.html",
-    "sha256": "10ee3f914f90dc35647d5330df77fdce03c7984f9d361535f3aa05963caa5429",
+    "version": 8,
+    "file": "app-8.html",
+    "sha256": "60246d93f3d802a6275e36de73d28838510f37a180501c344e27d33c27ad3882",
     "needsApp": 3
   },
   "app": {

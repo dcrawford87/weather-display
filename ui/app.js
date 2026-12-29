@@ -69,6 +69,51 @@ const DROP = '<path d="M8 1C8 1 2.500 7.500 2.500 11a5.500 5.500 0 0 0 11 0C13.5
 const FLAKE = '<g stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none">' + [0, 60, 120].map(a => `<path d="M8 1v14M5.700 2.600L8 4.900l2.300-2.300M5.700 13.400L8 11.100l2.300 2.300" transform="rotate(${a} 8 8)"/>`).join('') + '</g>';
 const icon = (c, day) => ICON[code(c)[1]](day);
 
+/* ---------- the bears. Each stands at 0,0, faces us or walks left, and is about 120 tall ---------- */
+const oval = (x, y, rx, ry, fill, more) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more || ''}/>`;
+const both = f => f(-1) + f(1);
+const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const INK = '#2b1d18';
+// coats: fur, shaded fur, muzzle and belly
+const BROWN = ['#8f5a36', '#754627', '#dcb184'], HONEY = ['#b97a45', '#9a6133', '#efcf9f'], BLACK = ['#3b3438', '#2a2428', '#b08d72'], POLAR = ['#fffdf7', '#d3dfe8', '#e9eef0'], DUSKY = ['#6b4636', '#563629', '#b08a6c'];
+const bearHead = (c, eyes) => both(i => oval(i * 25, -107, 12, 12, c[0]) + oval(i * 25, -106, 6, 6, c[2])) + oval(0, -84, 36, 31, c[0]) + oval(0, -73, 17, 13, c[2]) +
+  oval(0, -80, 7, 4.5, INK) + stroke('M0 -76v5M-7 -69q3.500 4 7 0q3.500 4 7 0', INK, 2.2) + (eyes || both(i => oval(i * 14, -90, 3.6, 4.2, INK) + oval(i * 14 + 1.2, -91.5, 1.2, 1.2, '#fff')));
+const bearBody = c => oval(0, -32, 40, 33, c[0]) + oval(0, -28, 24, 23, c[2]) + both(i => oval(i * 28, -8, 17, 10, c[1]) + oval(i * 30, -8, 8, 5.500, c[2]));
+const bearArm = (c, i, turn) => oval(i * 34, -40, 10, 21, c[1], `transform="rotate(${turn} ${i * 32} -56)"`);
+const walking = c => [-22, 46].map(x => `<rect x="${x - 9}" y="-36" width="18" height="36" rx="8" fill="${c[1]}"/>`).join('') + oval(58, -60, 8, 8, c[1]) + oval(4, -54, 57, 29, c[0]) + oval(-26, -62, 29, 25, c[0]) +
+  [-42, 28].map(x => `<rect x="${x - 10}" y="-42" width="20" height="42" rx="9" fill="${c[0]}"/>`).join('') + oval(-50, -84, 8, 9, c[1]) + oval(-64, -64, 24, 21, c[0]) + oval(-81, -57, 14, 10, c[2]) + oval(-92, -61, 5, 4, INK) + oval(-70, -70, 3.2, 3.8, INK);
+const BEARS = {
+  // sunglasses
+  clear: () => bearBody(HONEY) + both(i => bearArm(HONEY, i, i * -14)) + bearHead(HONEY, stroke('M-31 -93H31', '#1c2733', 4) + both(i => `<rect x="${i < 0 ? -28 : 4}" y="-97" width="24" height="16" rx="7" fill="#1c2733"/>`) + stroke('M-22 -92l6 0M10 -92l6 0', '#7fa3bd', 2.5)),
+  // out for a walk
+  partly: () => walking(BROWN),
+  // a panda with its bamboo
+  cloud: () => { const c = ['#f7f5ef', '#2f2b30', '#f7f5ef']; return oval(0, -32, 40, 33, c[0]) + both(i => oval(i * 28, -8, 17, 10, c[1]) + oval(i * 25, -107, 12, 12, c[1])) + oval(0, -84, 36, 31, c[0]) +
+    both(i => oval(i * 15, -88, 9, 11, c[1], `transform="rotate(${i * 28} ${i * 15} -88)"`) + oval(i * 14, -89, 3, 3.5, '#fff')) + oval(0, -77, 6, 4, INK) + stroke('M-6 -69q3 4 6 0q3 4 6 0', INK, 2.2) +
+    stroke('M34 -4L10 -74', '#7fb24e', 7) + stroke('M28 -22l5 -2M21 -42l5 -2', '#5c8d35', 3) + '<path d="M22 -40q20-18 30-8q-12 12-30 8zM15 -58q-2-20 12-24q4 14-12 24z" fill="#8fc45a"/>' + bearArm(c, -1, -34) + bearArm(c, 1, 30); },
+  // up to its shoulders in the mist, waving
+  fog: () => bearArm(BROWN, 1, 205) + bearBody(BROWN) + bearArm(BROWN, -1, 14) + bearHead(BROWN),
+  // under an umbrella
+  rain: () => bearBody(BROWN) + stroke('M42 -34L4 -178', '#e9edf0', 4) + bearArm(BROWN, -1, 14) + bearHead(BROWN) + '<path d="M-62 -122Q-52 -176 4 -178T70 -122q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0q-11-10-22 0z" fill="#e2574c"/><path d="M-18 -122Q-16 -164 4 -178Q24 -164 26 -122q-11-10-22 0q-11-10-22 0z" fill="#f27c6d"/>' + stroke('M4 -178v-7', '#e9edf0', 4) + bearArm(BROWN, 1, -28),
+  // a polar bear in a scarf
+  snow: () => bearBody(POLAR) + both(i => bearArm(POLAR, i, i * -14)) + bearHead(POLAR) + '<path d="M14 -56l20 32l-15 6l-14-34z" fill="#b93a3a"/><path d="M-31 -64Q0 -44 31 -64l3 11Q0 -32 -34 -53z" fill="#d94b4b"/>',
+  // keeping out of it in a cave
+  storm: () => '<path d="M-104 6Q-98 -78 -46 -112Q0 -136 48 -108Q98 -76 106 6z" fill="#59607c"/><path d="M-46 -112Q0 -136 48 -108Q70 -94 84 -70Q30 -104 -20 -92Q-60 -84 -84 -52Q-72 -92 -46 -112z" fill="#6c7492"/><path d="M-66 6Q-68 -88 0 -90T66 6z" fill="#14182a"/>' +
+    `<g transform="translate(0 6) scale(.78)">${bearBody(BROWN)}${bearHead(BROWN, both(i => oval(i * 14, -90, 6.5, 7.5, '#fff') + oval(i * 14 - 1, -89, 3, 3.6, INK)))}${both(i => bearArm(BROWN, i, i * 42))}</g>`,
+  // a mother and cub heading home
+  dusk: () => { const c = ['#3d2a4a', '#33223f', '#4a3558']; return walking(c) + `<g transform="translate(112 0) scale(.55)">${walking(c)}</g>`; },
+  // fast asleep
+  night: () => oval(62, -22, 9, 9, DUSKY[1]) + oval(8, -30, 60, 31, DUSKY[0]) + oval(40, -9, 24, 10, DUSKY[1]) + both(i => oval(-46 + i * 19, -47, 9, 9, DUSKY[1])) + oval(-46, -25, 31, 25, DUSKY[0]) + oval(-52, -15, 14, 10, DUSKY[2]) + oval(-53, -20, 6, 4, INK) +
+    stroke('M-70 -28q5 5 10 0M-42 -28q5 5 10 0', INK, 2.6) + oval(-14, -7, 20, 8, DUSKY[1]) + '<g fill="none" stroke="#dfe7f5" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 -74h11l-11 13h11" stroke-width="3.500"/><path d="M6 -98h15l-15 18h15" stroke-width="4" opacity=".8"/><path d="M32 -128h19l-19 23h19" stroke-width="4.500" opacity=".6"/></g>'
+};
+BEARS.sleet = BEARS.rain;
+function bear(sky, kind, day) {
+  const who = sky === 'dusk' ? 'dusk' : !day && (kind === 'clear' || kind === 'partly' || kind === 'cloud') ? 'night' : kind;
+  // clear of the words in both layouts, and of the lightning
+  const [x, y, size] = tall ? [who === 'dusk' || who === 'storm' ? 420 : 660, 606, who === 'dusk' ? .95 : who === 'storm' ? .8 : who === 'rain' || who === 'sleet' ? .85 : 1] : [who === 'storm' ? 700 : who === 'dusk' ? 858 : 850, 386, who === 'rain' || who === 'sleet' ? 1.05 : 1.2];
+  return `<g transform="translate(${x} ${y}) scale(${size})">${BEARS[who]()}</g>`;
+}
+
 /* ---------- the landscape behind the numbers ---------- */
 function scene(sky, kind, day) {
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -79,16 +124,17 @@ function scene(sky, kind, day) {
   $('scene').setAttribute('viewBox', tall ? '0 0 800 1280' : '0 0 1280 800');
   s += `<rect width="${w}" height="${420 + down}" fill="url(#sk)"/>`;
   if (!day && (kind === 'clear' || kind === 'partly')) s += many(60, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (300 + down) | 0}" r="${(rnd() * 1.4 + .6).toFixed(1)}" fill="#fff" opacity="${(rnd() * .6 + .3).toFixed(2)}"/>`);
-  s += `<g transform="${tall ? 'translate(-120 325)' : ''}">`;
-  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 175 : 318}" r="58" fill="#ffe0a3"/>`
+  s += `<g transform="${tall ? 'translate(-80 235)' : ''}">`;
+  if (kind === 'clear' || kind === 'partly') s += sky === 'dusk' ? `<circle cx="770" cy="${tall ? 265 : 318}" r="58" fill="#ffe0a3"/>`
     : day ? '<circle cx="770" cy="118" r="50" fill="#ffe27a"/>' : '<path transform="translate(715 52) scale(1.800)" d="M41 45A19 19 0 0 1 30 10a22 22 0 1 0 24 30 19 19 0 0 1-13 5z" fill="#f3e9c6"/>';
   if (kind === 'partly') s += puff(690, 92, 3, .75) + (tall ? '' : puff(480, 10, 2, .4));
   s += `</g><g transform="${tall ? 'translate(-250 60)' : ''}">`;
   if (kind !== 'partly' && kind !== 'clear') s += puff(430, -60, 5, .26) + puff(690, -50, 6, .3) + puff(980, 20, 5, .2) + puff(-60, -30, 5, .16);
   s += `</g><g transform="translate(0 ${down})">`;
   s += '<path d="M0 356C120 330 220 336 330 340S500 292 640 296s260 60 640 58v66H0z" fill="var(--h1)"/>';
-  if (kind === 'fog') s += '<path d="M0 330h1280v34H0z" fill="var(--cloud)" opacity=".5"/>';
   s += '<path d="M0 366c170-24 330-10 520 8s420 10 760-8v60H0z" fill="var(--h2)"/></g>';
+  s += bear(sky, kind, day);
+  if (kind === 'fog') s += `<path transform="translate(0 ${down})" d="M0 334q160-14 320 0t320 0 320 0 320 0v24H0zM0 368h1280v24H0z" fill="var(--cloud)" opacity=".5"/>`;
   if (kind === 'rain' || kind === 'storm' || kind === 'sleet') s += `<path d="${many(90, () => `M${rnd() * w | 0} ${rnd() * (350 + down) | 0}l-7 24`)}" stroke="#d7ecf8" stroke-width="2" opacity=".32" stroke-linecap="round"/>`;
   if (kind === 'snow' || kind === 'sleet') s += many(80, () => `<circle cx="${rnd() * w | 0}" cy="${rnd() * (380 + down) | 0}" r="${(rnd() * 3 + 1.5).toFixed(1)}" fill="#fff" opacity=".6"/>`);
   if (kind === 'storm') s += `<path transform="${tall ? 'translate(-215 245)' : ''}" d="M880 130l-46 92h36l-24 84 76-112h-40l34-64z" fill="#ffe27a"/>`;
