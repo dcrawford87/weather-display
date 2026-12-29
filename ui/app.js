@@ -69,32 +69,69 @@ const DROP = '<path d="M8 1C8 1 2.500 7.500 2.500 11a5.500 5.500 0 0 0 11 0C13.5
 const FLAKE = '<g stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none">' + [0, 60, 120].map(a => `<path d="M8 1v14M5.700 2.600L8 4.900l2.300-2.300M5.700 13.400L8 11.100l2.300 2.300" transform="rotate(${a} 8 8)"/>`).join('') + '</g>';
 const icon = (c, day) => ICON[code(c)[1]](day);
 
-/* ---------- the bears: one-colour outlines facing left, with their feet at y = 0 ---------- */
-// a smooth closed curve through the points, given as x,y pairs measured from the ground up
-const outline = list => {
-  const p = list.trim().split(/\s+/).map(q => q.split(',').map(Number)), n = p.length, at = i => p[(i + n) % n], f = v => +v.toFixed(1);
-  return `<path d="M${p[0][0]} ${-p[0][1]}` + p.map((a, i) => { const z = at(i - 1), b = at(i + 1), c = at(i + 2);
-    return `C${f(a[0] + (b[0] - z[0]) / 6)} ${f(-a[1] - (b[1] - z[1]) / 6)} ${f(b[0] - (c[0] - a[0]) / 6)} ${f(-b[1] + (c[1] - a[1]) / 6)} ${b[0]} ${-b[1]}`; }).join('') + 'z"/>';
+/* ---------- the bear: about 320 tall, feet at 0,0 ---------- */
+const INK = '#24140e', FUR = '#98613c', FUR2 = '#7d4c2d', PALE = '#c98f63', TAN = '#ecd2ad';
+const both = f => f(-1) + f(1);
+const flip = art => art + `<g transform="scale(-1 1)">${art}</g>`;
+const shape = (d, fill, w) => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w == null ? 6 : w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const line = (d, w, color) => `<path d="${d}" fill="none" stroke="${color || INK}" stroke-width="${w || 5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const blob = (x, y, rx, ry, fill, more) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more || ''}/>`;
+const RIM = `stroke="${INK}" stroke-width="6"`;
+const legs = boots => flip(shape('M-70-104Q-80-56-66-28Q-86-22-84-6Q-82 3-66 3H-18Q-8 3-8-8Q-8-20-15-28Q-6-52-3-84z', FUR) + '<path d="M-20-70Q-14-50-22-26L-34-22Q-22-46-32-78z" fill="' + FUR2 + '"/>' +
+  (boots ? shape('M-73-50Q-72-36-67-28Q-88-22-86-6Q-84 3-66 3H-18Q-8 3-8-8Q-8-20-14-28L-9-50z', '#f2b632') + line('M-84-5H-10', 4) : line('M-66 0q-3-8 2-13M-48 1q-3-9 2-14', 4)));
+const torso = shape('M-46-212Q-70-186-80-146l-7 3 5 8Q-88-100-74-74Q-52-44 0-44T74-74Q88-100 82-135l5-8-7-3Q70-186 46-212z', FUR) +
+  `<path d="M40-206Q66-180 74-140Q82-100 68-78Q48-52 4-48Q44-66 54-100Q62-146 40-206z" fill="${FUR2}"/><path d="M-26-186Q-56-150-55-108Q-50-66-3-62Q46-66 52-108Q54-150 26-186Q0-196-26-186z" fill="${PALE}"/>` + line('M-10-160l4 7 5-8 5 8 5-7', 3, FUR);
+const ears = flip(blob(-50, -309, 21, 21, FUR, RIM) + blob(-49, -307, 11, 11, FUR2));
+const skull = shape('M-60-232l-11 1 6-11Q-76-280-50-304Q-28-324 0-324T50-304Q76-280 65-242l6 11-11-1Q52-196 0-194T-60-232z', FUR) +
+  `<path d="M52-296Q70-270 60-238Q48-204 6-199Q42-214 48-244Q54-272 52-296z" fill="${FUR2}"/>` + `<path d="M-11-288Q0-296 11-288Q16-262 30-250Q42-226 26-208Q0-196-26-208Q-42-226-30-250Q-16-262-11-288z" fill="${TAN}"/>`;
+const nose = shape('M-16-253Q0-262 16-253Q17-240 0-235Q-17-240-16-253z', '#1c100c', 2) + blob(-6, -251, 5, 2.6, '#8d7a74');
+const EYES = {
+  open: both(i => blob(i * 26, -271, 10, 13, '#fff', `stroke="${INK}" stroke-width="4"`) + blob(i * 25, -269, 6, 8.5, INK) + blob(i * 25 + 2.5, -273, 2.4, 3, '#fff') + line(`M${i * 17}-294q${i * 10}-7 ${i * 20} 1`, 6)),
+  wide: both(i => blob(i * 27, -271, 14, 17, '#fff', `stroke="${INK}" stroke-width="4"`) + blob(i * 26, -269, 5, 6, INK) + line(`M${i * 15}-301q${i * 12}-3 ${i * 22} 7`, 6)),
+  shut: both(i => line(`M${i * 26 - 12}-270q12 11 24 0`, 5) + line(`M${i * 17}-291q${i * 10}-6 ${i * 20} 1`, 6)),
+  cool: shape('M-52-284Q-28-290-4-284H4Q28-290 52-284Q54-252 30-253Q10-254 6-275H-6Q-10-254-30-253Q-54-252-52-284z', '#17202b', 5) + line('M-40-277l-7 13M-30-278l-8 15M18-277l-6 11', 4, '#7f97ac') + line('M-52-280l-12-4M52-280l12-4', 6)
 };
-const WALK = outline(`-96,64 -87,75 -74,83 -66,88 -62,96 -55,96 -52,88 -42,90 -28,100 -12,106 8,101 34,98 62,97 80,87 89,72 90,56 86,40 91,24 91,8 89,1 68,1 67,7 73,13 69,26 59,35 52,24 47,9 43,1 22,1 21,7 30,12 34,24 31,35
-  12,36 -5,38 -8,28 -5,12 -8,1 -28,1 -29,7 -22,12 -24,26 -30,36 -38,27 -46,12 -49,1 -69,1 -70,7 -61,12 -55,26 -53,42 -58,51 -68,54 -80,54 -92,56`);
-const STAND = outline(`10,154 15,160 22,160 26,153 23,143 24,130 22,120 37,110 46,92 50,70 49,52 43,44 37,49 37,38 38,22 37,9 41,1 12,1 10,9 9,22 0,31 -9,22 -10,9 -12,1 -41,1 -37,9 -38,22 -37,38 -37,49 -43,44 -49,52 -50,70 -46,92 -37,110 -22,120 -24,130 -23,143 -26,153 -22,160 -15,160 -10,154 0,156`);
-const SIT = outline(`-50,104 -46,111 -36,114 -29,121 -25,123 -22,131 -14,131 -11,121 6,110 24,90 37,64 43,38 42,16 36,1 -6,1 -8,8 0,14 -6,22 -11,12 -15,1 -37,1 -38,8 -30,13 -30,34 -34,56 -34,72 -32,84 -38,91 -47,94 -51,98`);
-const GRAZE = outline(`-104,8 -103,18 -97,29 -92,41 -92,51 -85,54 -80,48 -64,68 -44,88 -28,100 -12,106 8,101 34,98 62,97 80,87 89,72 90,56 86,40 91,24 91,8 89,1 68,1 67,7 73,13 69,26 59,35 52,24 47,9 43,1 22,1 21,7 30,12 34,24 31,35
-  12,36 -5,38 -8,28 -5,12 -8,1 -28,1 -29,7 -22,12 -24,26 -30,36 -36,27 -40,12 -43,1 -63,1 -64,7 -56,12 -51,26 -53,38 -60,30 -68,19 -80,11 -90,3 -100,2`);
+const MOUTHS = {
+  smile: shape('M-23-229Q0-219 23-229Q19-203 0-202T-23-229z', '#5c1a20', 4) + blob(0, -209, 10, 5, '#e0706e') + line('M0-236v11', 4),
+  calm: line('M0-236v10M-16-226q8 10 16 0q8 10 16 0', 4.5),
+  worry: line('M0-236v8', 4) + blob(0, -213, 9, 8, '#5c1a20', `stroke="${INK}" stroke-width="4"`),
+  yawn: line('M0-236v7', 4) + blob(0, -214, 14, 15, '#5c1a20', `stroke="${INK}" stroke-width="4"`) + blob(0, -206, 9, 6, '#e0706e')
+};
+const face = (eyes, mouth) => ears + skull + both(i => blob(i * 46, -243, 9, 6, '#e08c74', 'opacity=".65"')) + nose + MOUTHS[mouth] + EYES[eyes];
+// an arm along a path, with a paw at its end
+const arm = (d, x, y, turn) => line(d, 48) + blob(x, y, 25, 24, INK) + line(d, 36, FUR) + blob(d[1] === '-' ? -47 : 47, -184, 19, 17, FUR) + blob(x, y, 19.5, 18.5, FUR) + `<g transform="translate(${x} ${y}) rotate(${turn || 0})">${line('M-7-17v9M4-18v9', 4)}</g>`;
+const HIP = i => arm(`M${i * 60}-184Q${i * 112}-146 ${i * 72}-100`, i * 66, -98, i * -100);
+const DOWN = i => arm(`M${i * 60}-184Q${i * 92}-146 ${i * 88}-108`, i * 87, -100, 180);
+const UP = i => arm(`M${i * 60}-182Q${i * 112}-186 ${i * 108}-246`, i * 107, -262, i * 6);
+const scarf = shape('M20-196L52-120l-26 8L4-190z', '#b7352c') + line('M30-116l5 13M40-118l5 12', 4) + shape('M-56-212Q0-178 56-212l6 20Q0-152-62-192z', '#d9483b') + line('M-28-198l-4 18M4-193v19M34-199l5 17', 4, '#f3f0e8');
+const umbrella = `<g transform="rotate(5 96 -150)">${line('M96-120V-392', 13)}${line('M96-120V-388', 5, '#c9ced6')}${shape('M-66-330Q-40-424 60-430T186-330q-21-17-42 0q-21-17-42 0q-21-17-42 0q-21-17-42 0q-21-17-42 0q-21-17-42 0z', '#d9483b')}<path d="M18-332Q22-398 60-427Q98-398 102-332q-21-14-42 0q-21-14-42 0z" fill="#ee7565"/>${line('M18-330Q22-398 60-430Q98-398 102-330M60-430v-14', 4)}</g>`;
+const mug = shape('M4-160h50v44q0 10-10 10H14q-10 0-10-10z', '#3f7fae', 5) + line('M20-168q-5-6 0-12M38-168q-5-6 0-12', 5, 'rgba(255,255,255,.75)');
+const lantern = blob(112, -84, 62, 62, '#ffd970', 'opacity=".28"') + line('M96-112Q112-138 128-112', 5) + shape('M94-112h36l6 12H88z', '#45505c', 5) + shape('M92-100h40v38H92z', '#ffe08a', 5) + shape('M88-62h48v10H88z', '#45505c', 5);
+const beanie = shape('M-58-298Q-52-352 0-354T58-298z', '#d9483b') + shape('M-64-306Q0-328 64-306l2 18Q0-310-66-288z', '#f3f0e8') + blob(0, -360, 14, 13, '#f3f0e8', RIM);
+const nightcap = shape('M-54-300Q-40-352 4-356Q70-362 98-300Q60-326 48-298Q0-322-54-300z', '#5b78b8') + blob(98, -294, 12, 12, '#f3f0e8', RIM) + shape('M-60-306Q0-330 58-304l0 17Q0-310-62-289z', '#f3f0e8');
+const stand = (head, arms, extra, boots) => legs(boots) + torso + arms + (extra || '') + head;
 const BEARS = {
-  clear: STAND, partly: WALK, cloud: GRAZE, fog: WALK, snow: WALK, storm: WALK, night: SIT,
-  // under an umbrella: canopy, pole, raised arm
-  rain: `${STAND}<g transform="rotate(5 20 -170)"><path d="M-62-176Q-50-232 20-236T102-176q-14-9-27 0q-14-9-28 0q-14-9-27 0q-14-9-27 0q-14-9-28 0q-14-9-27 0z"/><path d="M20-244v150" fill="none" stroke="var(--g)" stroke-width="5" stroke-linecap="round"/></g><path d="M38-92Q48-104 27-118" fill="none" stroke="var(--g)" stroke-width="19" stroke-linecap="round"/>`,
-  dusk: `${WALK}<g transform="translate(142 0) scale(.5)">${WALK}</g>`                                      // with a cub
+  clear: stand(face('cool', 'smile'), HIP(1) + UP(-1)),                                       // sunglasses
+  partly: stand(face('open', 'smile'), HIP(-1) + UP(1)),                                      // waving
+  cloud: stand(face('open', 'calm'), HIP(-1) + mug + arm('M60-184Q122-138 74-128', 66, -130, -85)),   // a hot drink
+  fog: stand(face('open', 'calm'), DOWN(-1) + lantern + arm('M60-184Q104-168 112-138', 112, -132, 180)), // a lantern
+  rain: umbrella + stand(face('open', 'smile'), HIP(-1) + arm('M60-184Q108-170 101-196', 101, -200, 0), '', true), // umbrella and boots
+  snow: stand(face('open', 'smile') + beanie, HIP(-1) + UP(1), scarf),
+  storm: stand(face('wide', 'worry'), '') + both(i => arm(`M${i * 60}-184Q${i * 118}-206 ${i * 78}-262`, i * 70, -272, i * -40)),   // paws over its ears
+  dusk: stand(face('shut', 'yawn'), both(i => arm(`M${i * 60}-184Q${i * 122}-214 ${i * 104}-290`, i * 100, -306, i * -10))),  // a big stretch, at sunrise or bedtime
+  // asleep in a nightcap
+  night: shape('M-206-4Q-222-34-206-66Q-130-82-50-66Q-32-34-46-4Q-126 8-206-4z', '#eef1f6') + `<g transform="translate(-116 184) rotate(-9 0 -260)">${face('shut', 'calm')}${nightcap}</g>` +
+    flip(blob(-13, -36, 17, 25, FUR, RIM)).replace(/^/, '<g transform="translate(172 0)">') + both(i => blob(i * 13, -34, 8, 11, PALE)) + '</g>' +
+    shape('M-74 0Q-84-54-44-74Q20-112 92-84Q146-62 162-26Q170-4 152 0z', '#4f8f86') + line('M-52-40Q10-70 78-52Q124-38 156-14', 5, '#a9d3c6') + shape('M-82-2Q-90-60-46-80q14 10 10 22Q-56-44-52 0z', '#cfe5dd') +
+    `<g transform="translate(26 -146)">${line('M0 0h24l-24 28h24', 8, '#eaf0fb')}${line('M42-46h32l-32 38h32', 9, '#eaf0fb')}${line('M94-100h40l-40 48h40', 10, '#eaf0fb')}</g>`
 };
 BEARS.sleet = BEARS.rain;
 function bear(sky, kind, day) {
   const who = sky === 'dusk' ? 'dusk' : !day && (kind === 'clear' || kind === 'partly' || kind === 'cloud') ? 'night' : kind;
   // clear of the words in both layouts, and of the lightning
-  const x = tall ? who === 'dusk' || who === 'storm' ? 420 : 660 : who === 'storm' ? 690 : who === 'dusk' ? 830 : 860;
-  const size = ({ clear: .8, storm: .9, rain: .62, sleet: .62, night: .85 }[who] || 1) * (tall ? .92 : 1.15);
-  return `<g transform="translate(${x} ${tall ? 606 : 386}) scale(${size.toFixed(2)})" fill="var(--g)">${BEARS[who]}</g>`;
+  const wet = who === 'rain' || who === 'sleet', x = tall ? who === 'storm' ? 480 : 670 : who === 'storm' ? 710 : who === 'dusk' ? 900 : 860;
+  const size = tall ? wet ? .36 : who === 'storm' ? .3 : .42 : wet ? .46 : .54;
+  return `<g transform="translate(${x} ${tall ? 610 : 386}) scale(${size})">${BEARS[who]}</g>`;
 }
 
 /* ---------- the landscape behind the numbers ---------- */
